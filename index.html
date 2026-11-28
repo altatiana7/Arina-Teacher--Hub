@@ -2920,18 +2920,20 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementBy
 <script src="hw-20261125-essay.js?v=20261126b"></script><link rel="stylesheet" href="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.css?v=66e8bc0"><script src="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.js?v=66e8bc0"></script><script src="hw-20261126-test.js?v=1"></script><script src="hw-list.js?v=20261126test"></script><script src="hw-board.js?v=20261114c"></script>
 <script id="arinaTrainersTab">
 /* Вкладка «Тренажёры»: все тренажёры в одном месте */
-const PAMYATKI_URL='https://altatiana7.github.io/Tatyana-English-Hub/ege-teachers-hub/pamyatki.html?student=1&only=lexis&v=4';
 function openTrainersTab(){
  openFullScreen('','<div class="trHub"><h1>Тренажёры</h1><div class="trGrid">'
-  +'<button type="button" class="trTile trBig" onclick="openPamyatki()"><b>Памятки ЕГЭ</b><small>лексика 30–36 — карточки и игры</small></button>'
+  +'<button type="button" class="trTile" onclick="openConcessionMemo(true)"><b>Уступка</b><small>вводные слова и короткие примеры</small></button>'
   +'<button type="button" class="trTile" onclick="closeFullScreen();renderTrainer(\'verbs\')"><b>Неправильные глаголы</b><small>60 глаголов</small></button>'
   +'<button type="button" class="trTile" onclick="closeFullScreen();openPresentPanel(\'markertrain\',\'side\')"><b>Marker → Tense</b><small>маркеры времени и выбор времени</small></button>'
   +'<button type="button" class="trTile" onclick="closeFullScreen();renderTrainer(\'difficult\')"><b>Difficult Words</b><small>карточки + чтение</small></button>'
   +'</div></div>');
 }
-function openPamyatki(){
- openFullScreen('','<iframe class="trFrame" src="'+PAMYATKI_URL+'" title="Памятки ЕГЭ" allow="autoplay"></iframe>');
- const b=document.querySelector('#fullScreenPanel .fullScreenBack');if(b){b.textContent='← Тренажёры';b.onclick=openTrainersTab}
+function openConcessionMemo(fromTrainers=false){
+ openFullScreen('Уступка · вводные слова','<div class="trHub"><h1>Уступка · вводные слова</h1><p>Поставь запятую после связки в начале нового предложения.</p><div class="trGrid"><article class="trTile"><b>However,</b><small>однако</small><p lang="en">The task was difficult. However, I finished it on time.</p></article><article class="trTile"><b>Nevertheless,</b><small>тем не менее</small><p lang="en">It was raining. Nevertheless, we went for a walk.</p></article><article class="trTile"><b>Even so,</b><small>даже так · всё же</small><p lang="en">We had very little time. Even so, we managed to help.</p></article><article class="trTile"><b>Still,</b><small>и всё же</small><p lang="en">The journey was long. Still, it was worth it.</p></article></div></div>');
+ if(fromTrainers){
+  const b=document.querySelector('#fullScreenPanel .fullScreenBack');
+  if(b){b.textContent='← Тренажёры';b.onclick=openTrainersTab}
+ }
 }
 </script>
 
@@ -3123,7 +3125,7 @@ body.evHomeOn .evHome{display:block}
  const side=document.getElementById('side');
  const item=(k,i,t)=>'<button type="button" class="evItem evKeep" data-k="'+k+'" onclick="evGo(\''+k+'\')">'+ic(i)+t+(k==='hw'?'<em id="evLeft" style="display:none"></em>':'')+'</button>'+(['lessons','topics','trainers'].includes(k)?'<div class="evGroup evKeep" id="evG-'+k+'"></div>':'');
  const keep=document.createElement('div');
- keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('home','home','Overview')+item('lessons','book','My Lessons')+item('hw','task','Homework')+item('topics','topic','Topics')+item('trainers','train','Trainers')+'<a class="evItem evKeep arina-exam-memo" href="https://altatiana7.github.io/Tatyana-English-Hub/katya-ege-teacher-8m3q/pamyatki.html?v=7" target="_blank" rel="noopener">'+ic('book')+'Памятки ЕГЭ</a>';
+ keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('home','home','Overview')+item('lessons','book','My Lessons')+item('hw','task','Homework')+item('topics','topic','Topics')+item('trainers','train','Trainers')+'<button type="button" class="evItem evKeep" onclick="openConcessionMemo()">'+ic('book')+'Уступка · вводные слова</button>';
  const nodes=[...keep.children];
  function classify(el){if(el.classList.contains('sidehead'))return 'skip';if(el.classList.contains('navTopBtn'))return 'drop';if(el.id==='weekBtns')return 'lessons';if(el.classList.contains('arinaTopicButtons'))return 'topics';return 'trainers'}
  const old=[...side.children];nodes.forEach(n=>side.appendChild(n));
@@ -3252,7 +3254,6 @@ body:has(#fullScreenPanel[style*="display: block"] :is(.rdGrid,.plText,.plWritin
 #fullScreenPanel:has(.arina-written-card){padding:4px 8px 6px}
 #fullScreenPanel .plWide>.arina-written-card{padding:0;margin-top:5px;border:0;background:transparent}
 body:has(#fullScreenPanel[style*="display: block"] .arina-written-card){--side:148px}
-a.arina-exam-memo{text-decoration:none}
 .ege-written .arina-error-choices{flex-wrap:wrap}
 .ege-written .arina-error-choices>span{min-width:min(100%,22rem)}
 .arina-written-card .ege-written .exam-main>.stage:has(>.read){height:calc(100dvh - 185px);min-height:320px}
