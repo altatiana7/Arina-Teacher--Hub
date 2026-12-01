@@ -1,14 +1,14 @@
 /* ARINA HUB · тренажёр PAST CONTINUOUS (17.10).
    Кнопка в «Тренажёрах» и строка в «Задано сейчас»; тренажёр открывается поверх хаба во весь экран. */
 (function(){
-const V='2',KEY='arinaPC:done',ALL=['find','choose','type'];
+const V='20261201master',KEY='arinaPC:done',ALL=['find','choose','type'];
 const left=()=>{let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}return ALL.filter(k=>!o[k]).length;};
 const css=document.createElement('style');
-css.textContent='#arinaPCPanel{position:fixed;z-index:115;inset:0;background:#f7f9fc;display:none;grid-template-rows:auto minmax(0,1fr)}'
+css.textContent='#arinaPCPanel{position:fixed;z-index:115;inset:0;background:#eaf3ee;display:none;grid-template-rows:minmax(0,1fr)}'
  +'#arinaPCPanel.open{display:grid}'
- +'#arinaPCPanel .pcTop{display:flex;align-items:center;gap:10px;padding:4px 10px;background:#fff;border-bottom:1px solid #d9e1ec}'
- +'#arinaPCPanel .pcTop button{border:0;background:#0039A6;color:#fff;border-radius:9px;padding:6px 12px;font-weight:900;cursor:pointer}'
- +'#arinaPCPanel .pcTop b{font-size:13px;color:#0039A6}'
+ +'#arinaPCPanel .pcTop{display:none;align-items:center;gap:10px;padding:4px 10px;background:#fff;border-bottom:1px solid #d9e1ec}'
+ +'#arinaPCPanel .pcTop button{border:0;background:#206e63;color:#fff;border-radius:9px;padding:6px 12px;font-weight:900;cursor:pointer}'
+ +'#arinaPCPanel .pcTop b{font-size:13px;color:#206e63}'
  +'#arinaPCPanel iframe{width:100%;height:100%;border:0;display:block}';
 document.head.appendChild(css);
 function panel(){let p=document.getElementById('arinaPCPanel');if(p)return p;
