@@ -3248,6 +3248,20 @@ body:has(#fullScreenPanel[style*="display: block"] :is(.rdGrid,.plText,.plWritin
 #plRoot.plR12Focus .r12Nav .plDots button.cur{outline:2px solid #21675f;outline-offset:-1px}
 #plRoot.plR12Focus .r12Arrow:disabled{opacity:.55}
 @media(max-width:900px){#plRoot.plR12Focus .rdGrid{grid-template-columns:minmax(0,1fr)}#plRoot.plR12Focus .rdText{max-height:clamp(145px,36dvh,310px)!important}}
+/* Reading 12–18 fills the available stage rather than borrowing space from the passage. */
+#fullScreenPanel:has(#plRoot.plR12Focus){padding-block:0}
+#plRoot.plWide.plR12Focus .r12Lead{margin:2px 0 3px;padding-inline:2px}
+#plRoot.plWide.plR12Focus :is(.rdText,.rdQs){padding-block:7px!important}
+#plRoot.plWide.plR12Focus .r12Nav{padding-block:2px 0}
+@media(min-width:901px){
+  #fullScreenPanel:has(#plRoot.plR12Focus) .content{height:100%;padding-block:0}
+  #plRoot.plWide.plR12Focus{display:flex;flex-direction:column;height:100%;min-height:0}
+  #plRoot.plWide.plR12Focus :is(.r12Head,.r12Lead,.r12Nav){flex:0 0 auto}
+  #plRoot.plWide.plR12Focus .plCard{flex:1 1 0;min-height:0;display:flex}
+  #plRoot.plWide.plR12Focus .rdGrid{flex:1 1 0;min-width:0;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #plRoot.plWide.plR12Focus :is(.rdText,.rdQs){min-height:0;max-height:none!important;overflow-y:auto!important}
+}
+
 #plRoot .rdText h3,.roText h3{font-size:1.13em;margin:0 0 .4em}
 #plRoot .rdTask,#plRoot .rdList,#plRoot .rdList p{font-size:17px!important;line-height:1.5!important}
 #plRoot .rdQ{padding:4px 7px!important;margin-bottom:4px!important}
