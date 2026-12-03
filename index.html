@@ -1512,7 +1512,7 @@ function plRender(){
  root.classList.toggle('plWide',t.type==='read'||t.type==='gap');root.classList.toggle('plTight',!!t.tight);
  if(readingPager){
   const arrow=(txt,fn,off)=>'<button type="button" class="plBtn r12Arrow" '+(off?'disabled':'')+' onclick="'+fn+'">'+txt+'</button>';
-  root.innerHTML=plHead('Вопрос '+(12+step)+' · '+(step+1)+' из '+n)+
+  root.innerHTML='<header class="r12Head"><strong>Чтение 12–18</strong><span>Вопрос '+(12+step)+'</span></header>'+
    '<p class="r12Lead">Прочитайте текст и выберите один ответ для каждого задания 12–18.</p>'+
    '<div class="plCard">'+card+'</div><nav class="r12Nav" aria-label="Навигация по вопросам"><div class="plDots">'+plDotsHTML()+'</div>'+
    arrow('← Назад','plGo('+(step-1)+')',step===0)+arrow(last?'Проверить →':'Вперёд →',last?'plReview()':'plGo('+(step+1)+')',false)+'</nav>';
@@ -3225,7 +3225,11 @@ body:has(#fullScreenPanel[style*="display: block"] :is(.rdGrid,.plText,.plWritin
 #plRoot .rdText :is(p,.rdL,.rdGapL){font-size:inherit;line-height:inherit}
 #plRoot .rdText p{margin:0 0 .85em}
 #plRoot .rdText:is([data-tid="hw1203-reading11"],[data-tid="hw1203-reading12"]) p{font-size:clamp(16px,1.27vw,18px)!important;line-height:1.53!important}
-#plRoot.plR12Focus .r12Lead{margin:4px 0 8px;font-size:15px;line-height:1.4}
+#fullScreenPanel:has(#plRoot.plR12Focus) .content>.fullScreenBack{position:absolute;inset:2px auto auto 3px;float:none;margin:0;padding:5px 10px;font-size:13px;line-height:1.3}
+#plRoot.plWide.plR12Focus{display:block;width:100%;margin:0;padding:0}
+#plRoot.plR12Focus .r12Head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin:0;padding:4px 9px 4px 108px;border:1px solid #d5e5dc;border-radius:10px;background:#fff;color:#173c36;font:700 14px/1.3 system-ui,sans-serif}
+#plRoot.plR12Focus .r12Head span{white-space:nowrap;font-size:13px;color:#425d55}
+#plRoot.plR12Focus .r12Lead{display:block;width:100%;margin:5px 0 7px;padding:0 2px;font:500 14px/1.35 system-ui,sans-serif}
 #plRoot.plR12Focus .plCard{padding:0;margin:0;background:transparent;border:0}
 #plRoot.plR12Focus .rdGrid{align-items:stretch;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px}
 #plRoot.plR12Focus :is(.rdText,.rdQs){margin:0;padding:14px 16px!important;background:#fff;border:1px solid #d5e5dc;border-radius:14px}
