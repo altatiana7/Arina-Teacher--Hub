@@ -7,10 +7,10 @@ W3_TASKS[a11]={label,part:'C',title:'ЕГЭ · Reading 11 · A map made by stude
  note:'<ol class="readParts">'+map.options.map(x=>'<li>'+x+'</li>').join('')+'</ol>',text:map.text,
  items:'ABCDEF'.split('').map((x,i)=>[x,opts.map((_,j)=>String(j+1)),map.keys[i],'',opts,'Reading 11 · '+map.title+' · '+x])
 }]};
-W3_TASKS[a12]={label,part:'C',title:'ЕГЭ · Reading 12–18 · The school radio archive',sub:'7 вопросов · авторская тренировка',type:'read',intro:'Сначала найди в тексте фразу, на которую опираешься, потом сравни четыре варианта.',sets:[{
- title:'The school radio archive',tab:'12–18',tid:a12,col:true,cols:1,dense:true,task:'Прочитайте текст и выберите один вариант ответа для каждого задания 12–18.',
- text:p.map(x=>'<p>'+x+'</p>').join(''),items:q.map(([question,choices,k],i)=>['<b>'+(12+i)+'.</b> '+question,choices.map((x,j)=>(j+1)+') '+x),k,'',null,'Reading '+(12+i)+' · '+question])
-}]};
+W3_TASKS[a12]={label,part:'C',title:'ЕГЭ · Reading 12–18 · The school radio archive',sub:'7 вопросов · авторская тренировка',type:'read',readingPager:true,intro:'Сначала найди в тексте фразу, на которую опираешься, потом сравни четыре варианта.',sets:q.map(([question,choices,k],i)=>({
+ title:'The school radio archive',tab:'12–18',tid:a12,col:true,cols:1,task:'',
+ text:p.map(x=>'<p>'+x+'</p>').join(''),items:[['<b class="r12Badge">'+(12+i)+'</b>'+question,choices.map((x,j)=>(j+1)+') '+x),k,'',null,'Reading '+(12+i)+' · '+question]]
+}))};
 ids.forEach(id=>{if(!ARINA_ASSIGNED_DEFAULT.includes(id))ARINA_ASSIGNED_DEFAULT.push(id)});
 (window.ARINA_HW_BATCHES=window.ARINA_HW_BATCHES||[]).push(ids);
 try{
