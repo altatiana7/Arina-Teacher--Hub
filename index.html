@@ -1486,6 +1486,10 @@ function plRender(){
  const t=PL.t,a=PL.a,n=plSteps(t);
  const readingPager=!!t.readingPager&&PL.mode==='solve';
  root.classList.toggle('plR12Focus',readingPager);
+ const masterRead=t.type==='read'&&PL.mode==='solve'&&['10','11','12–18'].includes(t.sets[PL.pos]?.tab);
+ const matchRead=masterRead&&['10','11'].includes(t.sets[PL.pos].tab)&&t.sets[PL.pos].row&&t.sets[PL.pos].items.every(q=>q[1].every(x=>/^\d+$/.test(x)));
+ root.classList.toggle('plReadMaster',masterRead);
+ root.classList.toggle('plReadMatch',matchRead);
  root.classList.remove('plWide');
  if(PL.mode==='result'){root.innerHTML=plResultHTML();return}
  if(PL.mode==='speak'&&t.card){root.innerHTML=plHead(t.items.length+' вопросов')+'<p class="plIntro">'+t.intro+'</p><div class="spk" id="spkRoot">'+spkHTML(PL.id)+'</div><div class="plNav"><span></span><button type="button" class="plBtn plMain" onclick="spkStop();plSubmit()">Я ответила на все вопросы · отметить у учителя</button></div><div class="plMsg" id="plMsg"></div>';return}
@@ -1505,7 +1509,7 @@ function plRender(){
    card='<div class="plWriting"><section class="plWritingPrompt">'+t.prompt+'</section><section><label class="plWritingLabel" for="plField">Твоё эссе</label><textarea class="plInput" id="plField" rows="'+q[3]+'" placeholder="'+q[2]+'" aria-describedby="plWritingCount" spellcheck="false">'+w3Esc(a[step]||'')+'</textarea><output class="plWritingCount" id="plWritingCount" for="plField"></output></section></div>';
   }else card='<p class="plQ">'+q[0]+' <em class="w3Key">'+q[1]+'</em></p><textarea class="plInput" id="plField" rows="'+(q[3]||3)+'" placeholder="'+(q[2]||'Write one full sentence in English')+'">'+w3Esc(a[step]||'')+'</textarea>';}
  else if(t.type==='read'){const set=t.sets[step],o=plGapOffset(t,step);
-  card='<div class="rdGrid'+(set.dense?' rdDense':'')+'"><article class="rdText" '+(readingPager?'tabindex="0" aria-label="Текст для чтения" ':'')+'data-tid="'+set.tid+'"><h3>'+set.title+'</h3>'+set.text+'</article><div class="rdQs"><p class="rdTask">'+set.task+'</p>'+(set.note||'')+set.items.map((q,j)=>'<div class="rdQ'+(set.row?' rdRow':'')+(set.col?' rdCol':'')+'"><p>'+q[0]+'</p><div class="rdOpts" style="grid-template-columns:repeat('+(set.cols||(set.col?1:q[1].length))+',minmax(0,1fr))">'+q[1].map((x,m)=>'<button type="button" class="'+(a[o+j]===m?'picked':'')+'" onclick="plReadPick('+(o+j)+','+m+',this)">'+x+'</button>').join('')+'</div></div>').join('')+'</div></div>';}
+  card='<div class="rdGrid'+(set.dense?' rdDense':'')+'"><article class="rdText" '+(readingPager?'tabindex="0" aria-label="Текст для чтения" ':'')+'data-tid="'+set.tid+'"><h3>'+set.title+'</h3>'+set.text+'</article><div class="rdQs"><p class="rdTask">'+set.task+'</p>'+(set.note||'')+(matchRead?'<div class="rdSelectGrid">'+set.items.map((q,j)=>'<label class="rdSelect"><span>'+ (set.tab==='10'?'Text ':'')+q[0]+'</span><select aria-label="'+(set.tab==='10'?'Text ':'Gap ')+w3Esc(q[0])+'" onchange="plReadSelect('+(o+j)+',this)" onkeydown="event.stopPropagation()"><option value="">…</option>'+q[1].map((x,m)=>'<option value="'+m+'" '+(a[o+j]===m?'selected':'')+'>'+x+'</option>').join('')+'</select></label>').join('')+'</div>':set.items.map((q,j)=>'<div class="rdQ'+(set.row?' rdRow':'')+(set.col?' rdCol':'')+'"><p>'+q[0]+'</p><div class="rdOpts" style="grid-template-columns:repeat('+(set.cols||(set.col?1:q[1].length))+',minmax(0,1fr))">'+q[1].map((x,m)=>'<button type="button" class="'+(a[o+j]===m?'picked':'')+'" onclick="plReadPick('+(o+j)+','+m+',this)">'+x+'</button>').join('')+'</div></div>').join(''))+'</div></div>';}
  else{const set=t.sets[step],o=plGapOffset(t,step),start=set.start||19;
   card='<h3 class="plSetTitle">'+set.title+'</h3><div class="plText">'+set.lines.map((q,j)=>'<p>'+q[0].replace('___','<span class="w3Gap"><small>'+(start+j)+'</small><input autocomplete="off" autocapitalize="off" spellcheck="false" data-k="'+(o+j)+'" value="'+w3Esc(a[o+j]||'')+'"><em>'+q[1]+'</em></span>')+'</p>').join('')+'</div>';}
  const what=t.type==='read'?'Экран':t.type==='gap'?'Текст':t.prompt?'Задание':t.type==='write'?'Предложение':'Вопрос';
@@ -1516,6 +1520,11 @@ function plRender(){
    '<p class="r12Lead">Прочитайте текст и выберите один ответ для каждого задания 12–18.</p>'+
    '<div class="plCard">'+card+'</div><nav class="r12Nav" aria-label="Навигация по вопросам"><div class="plDots">'+plDotsHTML()+'</div>'+
    arrow('← Назад','plGo('+(step-1)+')',step===0)+arrow(last?'Проверить →':'Вперёд →',last?'plReview()':'plGo('+(step+1)+')',false)+'</nav>';
+  root.querySelectorAll('.r12Nav,.rdOpts').forEach(p=>p.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation()});
+ }else if(masterRead){
+  const set=t.sets[step], label=set.tab==='10'?'Reading · Task 10':set.tab==='11'?'Reading · Task 11':'Reading · Tasks 12–18';
+  root.innerHTML='<header class="r12Head"><strong>'+label+'</strong><span>Экран '+(step+1)+' из '+n+plTimerHTML()+'</span></header>'+
+   '<p class="r12Lead">'+set.task+'</p><div class="plCard">'+card+'</div><nav class="r12Nav" aria-label="Навигация по чтению"><button type="button" class="plBtn r12Arrow" '+(step===0?'disabled':'')+' onclick="plGo('+(step-1)+')">← Назад</button>'+(n>1?'<div class="plDots">'+plDotsHTML()+'</div>':'<span class="rdSavedCount" aria-live="polite">'+plAnswered(t,a)+' / '+plUnits(t)+'</span>')+'<button type="button" class="plBtn r12Arrow" onclick="'+(last?'plReview()':'plGo('+(step+1)+')')+'">'+(last?'Проверить →':'Далее →')+'</button></nav>';
   root.querySelectorAll('.r12Nav,.rdOpts').forEach(p=>p.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation()});
  }else root.innerHTML=plHead(what+' '+(step+1)+' из '+n)+'<div class="plBar"><i style="width:'+Math.round(plAnswered(t,a)/plUnits(t)*100)+'%"></i></div>'+(n>1?'<div class="plDots">'+plDotsHTML()+'</div>':'')+(step===0&&t.type!=='read'?'<p class="plIntro">'+t.intro+'</p>':'')+'<div class="plCard">'+card+'</div><div class="plNav"><button type="button" class="plBtn" '+(step===0?'disabled':'')+' onclick="plGo('+(step-1)+')">← Предыдущий</button><button type="button" class="plBtn plMain" onclick="'+(last?'plReview()':'plGo('+(step+1)+')')+'">'+(last?'Проверить ответы →':'Далее →')+'</button></div>';
  const count=root.querySelector('#plWritingCount');
@@ -1540,6 +1549,12 @@ function plMarks(){const root=document.getElementById('plRoot');if(!root||PL.mod
 function plBackTarget(){return PL&&PL.fromNav}
 function plGo(s){if(!PL||w3Get(PL.id).done)return;PL.mode='solve';PL.pos=Math.max(0,Math.min(plSteps(PL.t)-1,s));plRender();const p=document.getElementById('fullScreenPanel');if(p)p.scrollTop=0}
 function plReview(){if(!PL)return;PL.mode='review';plRender()}
+function plReadSelect(k,el){
+ if(!PL||PL.mode!=='solve'||PL.t.type!=='read')return;
+ if(el.value==='')delete PL.a[k];else PL.a[k]=Number(el.value);
+ plSave();plMarks();
+ const count=document.querySelector('#plRoot .rdSavedCount');if(count)count.textContent=plAnswered(PL.t,PL.a)+' / '+plUnits(PL.t);
+}
 function plReadPick(k,j,btn){
  if(!PL||PL.mode!=='solve'||PL.t.type!=='read')return;
  PL.a[k]=j;plSave();btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('picked',b===btn));plMarks();
@@ -1552,7 +1567,7 @@ function plPick(j){
 }
 document.addEventListener('keydown',e=>{
  const p=document.getElementById('fullScreenPanel');if(!PL||!p||p.style.display==='none'||PL.mode!=='solve'||!document.getElementById('plRoot'))return;
- const typing=/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||'');
+ const typing=/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'');
  if(PL.t.type==='mc'&&!typing){const opts=(PL.t.shared||PL.t.items[PL.pos][1]).length,k=e.key.toLowerCase();let j=-1;if(/^[1-9]$/.test(k))j=+k-1;else if(/^[a-f]$/.test(k))j=k.charCodeAt(0)-97;if(j>-1&&j<opts){plPick(j);return}}
  if(typing)return;
  if(e.key==='ArrowRight'||e.key==='Enter'){PL.pos<plSteps(PL.t)-1?plGo(PL.pos+1):plReview()}
@@ -3309,4 +3324,58 @@ body:has(#fullScreenPanel[style*="display: block"] .arina-written-card){--side:1
 .arina-written-card .ege-written .stage>.panel.side{position:static;inset:auto}
 .arina-written-card .arina-test-memo-mobile{display:none}
 @media(max-width:800px){.arina-written-card .arina-test-memo-mobile{display:inline-flex}}
-</style></body></html>
+</style>
+<style id="arinaHomeworkReadingMaster">
+/* EGE reading master: viewport stage, separate scrolling panels, no loss of answers. */
+#fullScreenPanel:has(#plRoot.plReadMaster){inset:0!important;z-index:125!important;padding:4px 8px 6px!important;background:linear-gradient(115deg,#e7f0ed,#f6f3e7);color:#183733;overflow:auto}
+#fullScreenPanel:has(#plRoot.plReadMaster)>.content{width:100%;max-width:1240px!important;margin:0 auto!important;padding:0!important;position:relative}
+#fullScreenPanel:has(#plRoot.plReadMaster) .fullScreenBack{position:absolute!important;inset:4px auto auto 7px!important;z-index:3;float:none!important;margin:0!important;padding:3px 8px!important;min-height:26px;font-size:13px!important;line-height:1.3;background:#fff;color:#19433e;border:1px solid #d5e5dc;border-radius:9px}
+#plRoot.plReadMaster.plWide{width:100%;max-width:none!important;margin:0!important;padding:0!important;display:flex;flex-direction:column;gap:4px;align-items:stretch;min-height:0}
+#plRoot.plReadMaster .r12Head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;margin:0;padding:4px 10px 4px 155px;background:#fff;border:1px solid #d6e5de;border-radius:13px;color:#183733;font:700 15px/1.3 system-ui,sans-serif}
+#plRoot.plReadMaster .r12Head span{font-size:13px;white-space:nowrap;color:#526962}
+#plRoot.plReadMaster .r12Lead{flex:0 0 auto;margin:0!important;padding:3px 5px!important;font:650 14px/1.3 system-ui,sans-serif;color:#183733}
+#plRoot.plReadMaster .plCard{flex:1 1 auto;min-height:0;margin:0!important;padding:0!important;background:transparent;border:0;box-shadow:none;display:flex}
+#plRoot.plReadMaster .rdGrid{width:100%;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(290px,1fr);gap:10px;align-items:stretch}
+#plRoot.plReadMaster.plReadMatch .rdGrid{grid-template-columns:minmax(0,1fr) minmax(260px,23%)}
+#plRoot.plReadMaster :is(.rdText,.rdQs){min-width:0;min-height:0;max-height:none!important;margin:0!important;padding:10px 12px!important;background:#fff;border:1px solid #d8e5de;border-radius:18px;color:#183733;overflow-y:auto!important;scrollbar-gutter:stable;overscroll-behavior:contain}
+#plRoot.plReadMaster .rdText{font:400 16px/1.48 system-ui,sans-serif!important}
+#plRoot.plReadMaster .rdText :is(p,.rdL,.rdGapL){font:inherit!important;color:inherit}
+#plRoot.plReadMaster .rdText p{margin:0 0 5px!important}
+#plRoot.plReadMaster .rdText b{font-weight:750!important;color:#183733}
+#plRoot.plReadMaster .rdText h3{margin:0 0 7px;font:700 16px/1.3 system-ui,sans-serif;color:#183733}
+#plRoot.plReadMaster:not(.plR12Focus) .rdTask{display:none}
+#plRoot.plReadMaster .rdTask:empty{display:none}
+#plRoot.plReadMaster .rdQs :is(.rdList,.readParts){margin:0 0 12px!important;padding-left:22px;font:400 15px/1.42 system-ui,sans-serif!important;color:#183733}
+#plRoot.plReadMaster .rdQs :is(.rdList,.readParts) li{padding:0 0 5px;line-height:1.42}
+#plRoot.plReadMaster .rdQs li::marker{font-weight:750}
+#plRoot.plReadMaster .rdSelectGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 9px}
+#plRoot.plReadMaster .rdSelect{display:flex;align-items:center;justify-content:space-between;gap:5px;font:700 14px/1.25 system-ui,sans-serif}
+#plRoot.plReadMaster .rdSelect select{width:65px;min-width:52px;min-height:34px;padding:3px 6px;background:#fff;border:1.5px solid #a6bcb5;border-radius:8px;color:#183733;font:500 15px system-ui,sans-serif}
+#plRoot.plReadMaster .rdQ{background:none;border:0;margin:0 0 9px!important;padding:0!important}
+#plRoot.plReadMaster .rdQ p{font-size:16px!important;line-height:1.4!important;margin:0 0 8px!important;color:#183733}
+#plRoot.plReadMaster .rdOpts{gap:5px}
+#plRoot.plReadMaster .rdOpts button{background:#fff;color:#183733;border:1px solid #b9d1c7;border-radius:9px;padding:6px 9px!important;min-height:32px!important;font-size:15px!important;line-height:1.35!important;white-space:normal}
+#plRoot.plReadMaster .rdOpts button.picked{background:#21675f;color:#fff;border-color:#21675f}
+#plRoot.plReadMaster .r12Nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;margin:0!important;padding:0!important;background:transparent;font-size:13px;color:#526962}
+#plRoot.plReadMaster .r12Nav .plDots{display:flex;gap:4px;margin:0!important;padding:0!important;overflow:visible}
+#plRoot.plReadMaster .r12Nav :is(.r12Arrow,.plDots button){min-width:34px;min-height:28px;height:auto;width:auto;margin:0;padding:3px 10px!important;background:#fff;color:#183733;border:1px solid #d0e0d7;border-radius:12px;box-shadow:none;font:700 14px/1.3 system-ui,sans-serif}
+#plRoot.plReadMaster .r12Nav .plDots button.done{background:#e3f0e6;border-color:#a6c4ac}
+#plRoot.plReadMaster .r12Nav .plDots button.cur{background:#21675f;color:#fff;outline:0}
+#plRoot.plReadMaster .r12Nav .r12Arrow:disabled{opacity:.5}
+#plRoot.plReadMaster :is(button,select):focus-visible{outline:2px solid #21675f;outline-offset:2px}
+@media(min-width:901px){
+ #fullScreenPanel:has(#plRoot.plReadMaster){overflow:hidden}
+ #fullScreenPanel:has(#plRoot.plReadMaster)>.content,#plRoot.plReadMaster.plWide{height:100%}
+ #plRoot.plReadMaster .plCard{flex:1 1 0}
+ #plRoot.plReadMaster .rdGrid{flex:1 1 0;grid-template-rows:minmax(0,1fr)}
+}
+@media(max-width:900px){
+ #plRoot.plReadMaster.plWide{height:auto}
+ #plRoot.plReadMaster.plWide .rdGrid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+ #plRoot.plReadMaster.plWide .rdText{max-height:48dvh!important;min-height:120px}
+ #plRoot.plReadMaster .rdQs{overflow:visible!important}
+ #plRoot.plReadMaster .r12Nav{position:sticky;bottom:0;background:#eef4ee;padding:4px!important}
+ #plRoot.plReadMaster .r12Head{padding-left:145px;font-size:13px}
+}
+</style>
+</body></html>
