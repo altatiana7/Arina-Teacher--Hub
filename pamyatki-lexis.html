@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Лексика 30–36</title>
+<title>Памятки</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
@@ -2376,7 +2376,7 @@ const SECTIONS=[
 ];
 
 /* ====== хаб ====== */
-const ONLY=['lexis'];
+const ONLY=['lexis','prefixes','colloc'];
 const app=$('#app');
 let cleanups=[];
 function clean(){cleanups.forEach(f=>f());cleanups=[]}
@@ -2398,7 +2398,7 @@ function hub(){
   const cols=CATS.map((c,i)=>({...c,items:c.ids.map(id=>vis.find(s=>s.id===id)).filter(Boolean).concat(i===CATS.length-1?vis.filter(s=>!used.has(s.id)).concat(true?[]:['map']):[])})).filter(c=>c.items.length);
   let k=0;
   app.innerHTML=`<div class="hub">
-   <div class="hub-head"><div class="title-card"><span class="tape"></span><h1>Лексика ЕГЭ · 30–36</h1><p>Arina · карточки, игры, проверка</p></div>
+   <div class="hub-head"><div class="title-card"><span class="tape"></span><h1>Памятки</h1><p>Arina · карточки, игры, проверка</p></div>
    <button class="btn" id="teach">Для учителя</button></div>
    <div class="tiles">${cols.map((c,ci)=>`<div class="colh" style="--c:${c.c};grid-column:${ci+1};grid-row:1">${c.t}</div>${c.items.map((s,ri)=>s==='map'?`<button class="tile" id="teach2" style="grid-column:${ci+1};grid-row:${ri+2};--c:var(--kraft);--r:${rot(k++)}deg"><span class="pin" style="--pc:#2f6fd1"></span><h2>Маршрутная карта</h2><div><div class="tag">для учителя</div><div class="meta">план по месяцам</div></div></button>`:`<button class="tile" data-id="${s.id}" style="grid-column:${ci+1};grid-row:${ri+2};--c:${c.c};--r:${rot(k)}deg"><span class="pin" style="--pc:${pins[k++%5]}"></span>
      <h2>${esc(s.title)}</h2><div><div class="tag">${esc(s.tag)}</div><div class="meta">${s.cards.length} карточек · ${s.acts.length} игр</div></div></button>`).join('')}`).join('')}
