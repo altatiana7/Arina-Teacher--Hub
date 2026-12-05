@@ -26,6 +26,7 @@ function ruShort(x){return ru(x,{day:'numeric',month:'long'})+' · '+ru(x,{weekd
 window.ArinaCal={DAYS:DAYS,d0:d0,iso:iso,isLesson:isLesson,lessonOnOrBefore:lessonOnOrBefore,nextLessonAfter:nextLessonAfter,currentLesson:currentLesson,ru:ru,ruDay:ruDay,ruShort:ruShort};
 
 window.ARINA_HW_LIST=[
+ {given:'2026-12-05',tasks:[['hw-statgrad-20261205','СтатГрад · АЯ2610101 · Listening, Reading, Grammar, Vocabulary, Writing 37','auto']]},
  {given:'2026-12-03',tasks:[['hw1203-reading11','ЕГЭ · Чтение 11 · A map made by students','auto'],['hw1203-reading12','ЕГЭ · Чтение 12–18 · The school radio archive','auto'],['hw-education-cards','Education · Карточки','open'],['hw-education-phrasals','Education · Фразовые глаголы','auto']]},
  {given:'2026-11-25',tasks:[['hw1125-essay','Эссе 38.1 · Volunteering','write'],['hw1126-errors-reading','Тест по ошибкам · лексика и чтение','auto']]},
  {given:'2026-11-23',tasks:[
