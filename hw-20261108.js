@@ -49,7 +49,114 @@ const st=document.createElement('style');st.textContent=`
 .c5Res{margin-top:8px;padding:8px 12px;border-radius:10px;background:#f2f6fc;font:700 15px/1.4 Arial,sans-serif;color:#0039A6;text-align:center}
 .c5Res.bad{background:#f8e6e6;color:#b04848}.c5Res.ok{background:#e3f4e7;color:#2f7d45}
 .c5Count{font:700 15px Arial,sans-serif;color:#0039A6;margin:6px 2px 0}.c5Count.warn{color:#b04848}
-@media(max-width:760px){.r5Wrap{grid-template-columns:1fr}.c5List{grid-template-columns:1fr}}`;
+@media(max-width:760px){.r5Wrap{grid-template-columns:1fr}.c5List{grid-template-columns:1fr}}
+/* Homework 2 Nov: keep the passage, timer and completion button on one screen. */
+#fullScreenPanel:has(.r5Homework1102) {
+  inset:0!important;
+  z-index:125!important;
+  padding:6px 12px 8px;
+  background:linear-gradient(115deg,#e7f0ed,#f6f3e7);
+}
+#fullScreenPanel:has(.r5Homework1102)>.content {
+  position:relative;
+  max-width:1100px;
+  padding:0;
+}
+#fullScreenPanel:has(.r5Homework1102) .fullScreenBack {
+  position:absolute;
+  inset:4px auto auto 5px;
+  margin:0;
+  min-height:36px;
+  padding:5px 10px;
+  color:#19433e;
+  background:#fff;
+  border:1px solid #c9dbd2;
+  font-size:14px;
+}
+#plRoot:has(.r5Homework1102) {
+  max-width:none;
+  padding:0;
+}
+.r5Homework1102 .plTop {
+  min-height:44px;
+  padding:4px 10px 4px 144px;
+  margin:0 0 5px;
+  background:#fff;
+  border:1px solid #d5e5dc;
+  border-radius:11px;
+}
+.r5Homework1102 .plTop :is(.eyebrow,.plCount) {display:none}
+.r5Homework1102 .plTop h1 {margin:0;color:#19433e;font-size:19px;line-height:1.2}
+.r5Homework1102 .plIntro {margin:0 0 6px;font-size:14px;line-height:1.35}
+.r5Homework1102 .r5Wrap {grid-template-columns:minmax(0,1fr) 218px;gap:10px;margin:0}
+.r5Homework1102 .r5Pick {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.r5Homework1102 .r5Pick button,
+.r5Homework1102 .r5Btns button {
+  min-height:36px;
+  padding:4px 7px;
+  border-color:#c0d3ca;
+  color:#19433e;
+  font-size:13px;
+}
+.r5Homework1102 .r5Pick button {text-align:left}
+.r5Homework1102 :is(.r5Pick button.on,.r5Btns button.prim) {background:#21675f;border-color:#21675f;color:#fff}
+.r5Homework1102 .r5Text {
+  margin:0;
+  padding:10px 14px;
+  border:1px solid #d5e5dc;
+  border-left:4px solid #21675f;
+  color:#183733;
+  font:400 18px/1.48 "PT Serif",Georgia,serif;
+}
+.r5Homework1102 .r5Side {
+  gap:5px;
+  padding:8px;
+  background:#fff;
+  border:1px solid #d5e5dc;
+  border-radius:12px;
+}
+.r5Homework1102 .r5Ring {
+  width:92px;
+  height:92px;
+  background:conic-gradient(#21675f calc(var(--p)*1%),#e5eee9 0);
+}
+.r5Homework1102 .r5Ring.end {background:#ae322e}
+.r5Homework1102 .r5Ring>div {width:75px;height:75px}
+.r5Homework1102 .r5Ring b {color:#19433e;font-size:26px}
+.r5Homework1102 .r5Ph {min-height:0;color:#19433e}
+.r5Homework1102 .r5Reads span {width:24px;height:24px;font-size:12px}
+.r5Homework1102 .plNav {position:static;margin:6px 0 0}
+.r5Homework1102 .plNav .plMain {
+  min-height:38px;
+  padding:6px 10px;
+  background:#e9c77f;
+  border-color:#b78a38;
+  color:#382b14;
+  white-space:normal;
+}
+.r5Homework1102 .plMsg:empty {display:none}
+.r5Homework1102 .r5Done {margin-top:6px;padding:6px 10px}
+@media (max-width:760px) {
+  #fullScreenPanel:has(.r5Homework1102) {padding:4px 6px 6px}
+  .r5Homework1102 .plTop {padding-left:114px}
+  .r5Homework1102 .plTop h1 {font-size:16px}
+  .r5Homework1102 .r5Wrap {grid-template-columns:minmax(0,1fr);gap:6px}
+  .r5Homework1102 .r5Pick {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .r5Homework1102 .r5Pick button {font-size:0;text-align:center}
+  .r5Homework1102 .r5Pick button::after {content:attr(data-r5-number);font-size:14px}
+  .r5Homework1102 .r5Text {font-size:16px;line-height:1.4;padding:8px 10px}
+  .r5Homework1102 .r5Side {display:grid;grid-template-columns:72px minmax(0,1fr);gap:3px 6px;padding:5px}
+  .r5Homework1102 .r5Ring {grid-row:span 4;width:68px;height:68px;justify-self:center}
+  .r5Homework1102 .r5Ring>div {width:55px;height:55px}
+  .r5Homework1102 .r5Ring b {font-size:21px}
+  .r5Homework1102 .r5Reads {justify-content:center}
+}
+@media (pointer:coarse) {
+  #fullScreenPanel:has(.r5Homework1102) .fullScreenBack,
+  .r5Homework1102 :is(.r5Pick button,.r5Btns button,.plNav .plMain) {min-height:44px}
+  .r5Homework1102 .plTop {min-height:52px}
+}
+`;
 document.head.appendChild(st);
 
 /* ---- чтение вслух ---- */
@@ -66,7 +173,13 @@ function draw(){const b=box();if(!b)return;const r=b.querySelector('.r5Ring'),p=
  r.querySelector('b').textContent=Math.floor(Math.max(0,left)/60)+':'+String(Math.max(0,left)%60).padStart(2,'0');
  b.querySelector('.r5Ph').textContent=ph>=PH.length?'Время вышло':p[0];
  b.querySelectorAll('.r5Reads span').forEach((s,k)=>s.classList.toggle('on',k<n));
- b.querySelectorAll('.r5Pick button').forEach((x,k)=>{x.classList.toggle('on',k===cur);x.textContent=(k+1)+' · '+TX[k][0]+((R[k]||0)>=3?' ✓':'')})}
+ b.querySelectorAll('.r5Pick button').forEach((x,k)=>{x.classList.toggle('on',k===cur);const done=(R[k]||0)>=3?' ✓':'';
+  x.textContent=(k+1)+' · '+TX[k][0]+done;
+  if(PL.id==='hw1102-read'){
+   x.dataset.r5Number=(k+1)+done;
+   x.setAttribute('aria-label',x.textContent);
+   x.setAttribute('aria-pressed',String(k===cur));
+  }})}
 function stop(){if(tm){clearInterval(tm);tm=null}}
 function go(p){stop();ph=p;left=PH[p][1];draw();tm=setInterval(()=>{if(!box()){stop();return}left--;
  if(left<=0){if(ph===1)readsSet(cur,Math.min(3,(readsGet()[cur]||0)+1));ph++;if(ph<PH.length)left=PH[ph][1];else stop()}draw()},1000)}
@@ -108,7 +221,7 @@ plRender=function(){
  const root=document.getElementById('plRoot');
  if(root&&PL&&PL.t&&PL.t.ra){const d=w3Get(PL.id).done;root.classList.remove('plWide');
   TX=PL.t.texts||TEXTS;
-  root.innerHTML='<div class="r5Page">'+plHead(TX.length+' текстов')+'<p class="plIntro">'+PL.t.intro+'</p>'+readHTML(d?d.date:'')+'</div>';draw();return}
+  root.innerHTML='<div class="r5Page'+(PL.id==='hw1102-read'?' r5Homework1102':'')+'">'+plHead(TX.length+' текстов')+'<p class="plIntro">'+PL.t.intro+'</p>'+readHTML(d?d.date:'')+'</div>';draw();return}
  baseRender();
  if(root&&PL&&PL.t&&PL.t.letter&&PL.mode==='solve'&&root.querySelector('#plField')){
   root.querySelector('#plField').insertAdjacentHTML('afterend','<div class="c5Count"></div>'+checkHTML());countDraw();checkRes()}
