@@ -3149,7 +3149,7 @@ body.evHomeOn .evHome{display:block}
  const side=document.getElementById('side');
  const item=(k,i,t)=>'<button type="button" class="evItem evKeep" data-k="'+k+'" onclick="evGo(\''+k+'\')">'+ic(i)+t+(k==='hw'?'<em id="evLeft" style="display:none"></em>':'')+'</button>'+(['lessons','topics','trainers'].includes(k)?'<div class="evGroup evKeep" id="evG-'+k+'"></div>':'');
  const keep=document.createElement('div');
- keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('home','home','Overview')+item('lessons','book','My Lessons')+item('hw','task','Homework')+item('topics','topic','Topics')+item('trainers','train','Trainers')+'<a class="evItem evKeep" href="./pamyatki-lexis.html" target="_blank" rel="noopener" style="text-decoration:none">'+ic('book')+'Памятки ЕГЭ</a>';
+ keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('home','home','Overview')+item('lessons','book','My Lessons')+item('hw','task','Homework')+item('topics','topic','Topics')+item('trainers','train','Trainers')+'<a class="evItem evKeep" href="https://altatiana7.github.io/Tatyana-English-Hub/katya-ege-teacher-8m3q/pamyatki.html?v=7" target="_blank" rel="noopener" style="text-decoration:none">'+ic('book')+'Памятки ЕГЭ</a>';
  const nodes=[...keep.children];
  function classify(el){if(el.classList.contains('sidehead'))return 'skip';if(el.classList.contains('navTopBtn'))return 'drop';if(el.id==='weekBtns')return 'lessons';if(el.classList.contains('arinaTopicButtons'))return 'topics';return 'trainers'}
  const old=[...side.children];nodes.forEach(n=>side.appendChild(n));
