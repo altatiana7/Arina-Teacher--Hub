@@ -3204,7 +3204,7 @@ body.evHomeOn .evHome{display:block}
  window.addEventListener('load',sweep);setTimeout(sweep,1500);
 
  function setOn(k){document.querySelectorAll('.evItem,#evTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
- function openG(k,force){document.querySelectorAll('.evGroup').forEach(g=>{if(g.id==='evG-'+k)g.classList.toggle('open',force?true:!g.classList.contains('open'));else g.classList.remove('open')})}
+ function openG(k,force){document.querySelectorAll('.evGroup').forEach(g=>{if(g.id==='evG-'+k)g.classList.toggle('open',force?true:!g.classList.contains('open'));else g.classList.remove('open')});const open=document.getElementById('evG-topics')?.classList.contains('open');document.querySelectorAll('[data-k="topics"]').forEach(b=>{b.setAttribute('aria-controls','evG-topics');b.setAttribute('aria-expanded',String(!!open));})}
  window.evGo=function(k){
   if(k==='home'){evHome();return}
   if(k==='lessons'){openG('lessons',true);renderWeek(typeof currentWeek!=='undefined'?currentWeek:ACTIVE_WEEK);setOn('lessons');return}
