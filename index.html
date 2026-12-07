@@ -691,7 +691,19 @@ body,button,input,textarea,select{font-family:"Segoe UI",system-ui,-apple-system
 .arinaUpcoming .evDead span{font-size:13px}
 .arinaUpcoming .evDead span small{font-size:11px}
 @media(max-width:780px){.arinaUpcoming .evDead{flex-basis:100%}}
-</style></head><body>
+</style><style id="overviewEducationStyle">
+.ovHighlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.ovHighlight{background:#fff;border:1px solid #c9ded6;border-radius:12px;padding:8px 11px;color:#23483f;min-width:0}
+.ovEducation{background:#edf7ef;border-color:#94c0ab}
+.ovHighlight h2{margin:0 0 3px;font-size:clamp(17px,1.5vw,23px)}
+.ovHighlight p{margin:2px 0 6px;font-size:14px;line-height:1.28}
+.ovDone{display:inline-block;background:#dcefe1;color:#1b5535;padding:2px 8px;border-radius:6px}
+.ovActions{display:flex;flex-wrap:wrap;gap:6px}.ovActions button{background:#fff;border:1px solid #95b9a7;color:#235745;border-radius:7px;padding:3px 8px;font-size:14px;font-weight:650;cursor:pointer}
+.ovActions button:focus-visible{outline:2px solid #27624d;outline-offset:2px}
+.ovEduDeck{color:#23483f;max-width:680px;margin:6px auto}.ovEduDeck h1{margin:0;font-size:clamp(23px,3vw,34px)}.ovDeckCount{margin:4px 0}.ovDeckCard{display:grid;place-content:center;gap:8px;width:100%;min-height:145px;margin:0 0 8px;padding:12px;border:1px solid #94c0ab;border-radius:12px;background:#edf7ef;color:#194537;cursor:pointer;text-align:center}.ovDeckCard b{font-size:clamp(23px,3vw,37px)}.ovDeckCard span{font-size:17px}
+@media(max-width:530px){.ovHighlights{grid-template-columns:1fr}}
+</style>
+</head><body>
 <header class="top"><div class="brand">ARINA · <b>EGE 2027</b></div><span class="topTag">Homework</span><div class="topnote">3 занятия × 60 минут · план → задания → домашняя работа</div><button class="mobile" id="mobileBtn">План</button></header>
 <aside class="side" id="side"><a class="trainerBtn" href="./speaking-corrections-2026-11.html" style="display:block;text-decoration:none;background:#edf3ff;border-left:5px solid #D52B1E;margin-bottom:9px">09.11.2026 · УСТНЫЕ ОТВЕТЫ АРИНЫ<small style="display:block;margin-top:4px;font-size:11px;color:#556987">Speaking Corrections · 13 карточек Quizlet</small></a><button class="trainerBtn navSide navTopBtn" type="button" onclick="openNavigator()">Навигатор заданий<small>что задано · что осталось</small></button><div class="sidehead">План по неделям</div><div class="weekBtns" id="weekBtns"></div><div class="sidehead arinaTopicsHead">TOPICS</div><div class="arinaTopicButtons"><button class="arinaTopicBtn active" type="button" onclick="openArinaRussia()">RUSSIA<small>active topic</small></button><details class="topicsMore"><summary>Скоро · 5 темы</summary><button class="arinaTopicBtn locked" type="button" disabled>TRAVELLING<small>locked</small></button><button class="arinaTopicBtn locked" type="button" disabled>EDUCATION<small>locked</small></button><button class="arinaTopicBtn locked" type="button" disabled>ENVIRONMENT<small>locked</small></button><button class="arinaTopicBtn locked" type="button" disabled>SCIENCE<small>locked</small></button><button class="arinaTopicBtn locked" type="button" disabled>HEALTH<small>locked</small></button></details></div><div class="sidehead" style="margin-top:14px">Памятки</div><button class="trainerBtn" type="button" onclick="openTenseLogicTrainer()">Времена · шаг за шагом<small style="display:block;font-weight:400">Когда? → Какая картинка? → Форма</small></button><div class="sidehead" style="margin-top:14px">Тренажёры</div><button class="trainerBtn trTabBtn" type="button" onclick="openTrainersTab()">ТРЕНАЖЁРЫ<small>лексика 30–36 · глаголы · времена · слова</small></button><div class="sidehead" style="margin-top:10px">ЕГЭ · ГРАММАТИКА И ЛЕКСИКА</div><button class="ebtn egeCore" style="width:100%" onclick="renderExam('grammar1924')"><b>GRAMMAR · 19–24</b><small>грамматические формы</small></button><button class="ebtn egeCore" style="width:100%;margin-top:4px" onclick="renderExam('wordformation')"><b>WORD FORMATION · 25–29</b><small>словообразование</small></button><button class="ebtn" style="width:100%;margin-top:4px" onclick="renderExam('vocabulary3036')">VOCABULARY · 30–36<small>лексико-грамматический выбор</small></button></aside>
 <main class="main"><p style="margin:10px 0 12px"><a class="btn" href="diagnostic-listening-reading.html">Диагностика · аудирование и чтение</a></p><section id="weekView" class="content on"></section><section id="examView" class="content"></section><section id="trainerView" class="content"></section></main>
@@ -1008,7 +1020,7 @@ const W3_ORDER=['w3l1-revision','w3l1-meaning','w3l1-ege','w3l1-repair','w3l1-in
 const W3_HOMEWORK=['w3l1-future16','w3l1-transform','w3l1-personal','w3l1-reading-fipi','w3-future-fipi','w3-mix-fipi'];
 
 /* ---------- storage + sending ---------- */
-let w3Get=function(id){try{return JSON.parse(localStorage.getItem('arinaTask:'+id)||'{}')}catch(e){return {}}};
+let w3Get=function(id){let state={};try{state=JSON.parse(localStorage.getItem('arinaTask:'+id)||'{}')||{}}catch(e){}return id==='hw-statgrad-20261205'?Object.assign({},state,{done:state.done||{teacherConfirmed:true}}):state};
 function w3Set(id,st){try{localStorage.setItem('arinaTask:'+id,JSON.stringify(st))}catch(e){}}
 function w3Esc(v){return String(v==null?'':v).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 function w3Plain(html){const d=document.createElement('div');d.innerHTML=html;return d.textContent.replace(/\s+/g,' ').trim()}
@@ -1469,7 +1481,21 @@ function plUnits(t){return plSets(t)?t.sets.reduce((n,s)=>n+plSetLen(s),0):t.ite
 function plGapOffset(t,step){let k=0;for(let s=0;s<step;s++)k+=plSetLen(t.sets[s]);return k}
 function plStepDone(t,a,step){if(t.type==='read'){const o=plGapOffset(t,step);return t.sets[step].items.every((q,j)=>a[o+j]!=null)}if(t.type==='gap'){const o=plGapOffset(t,step);return t.sets[step].lines.every((q,j)=>a[o+j]!=null&&a[o+j]!=='')}return a[step]!=null&&a[step]!==''}
 function plAnswered(t,a){return Object.keys(a).filter(k=>a[k]!=null&&a[k]!=='').length}
+function openOverviewEduCards(){
+ const cards=taskDef('hw-education-cards')?.cards||[];if(!cards.length)return;
+ let i=0,flipped=false;
+ openFullScreen('','<section id="ovEduDeck" class="ovEduDeck"></section>',()=>{
+  const deck=document.getElementById('ovEduDeck');if(!deck)return;
+  const draw=()=>{const c=cards[i];deck.innerHTML='<h1>Education · Карточки</h1><p class="ovDeckCount">'+(i+1)+' / '+cards.length+'</p><button class="ovDeckCard" type="button" data-edu-card="flip"><b lang="'+(flipped?'ru':'en')+'">'+w3Esc(c[flipped?1:0])+'</b>'+(flipped?'<span lang="en">'+w3Esc(c[2])+'</span>':'<small>Нажми, чтобы увидеть перевод</small>')+'</button><div class="ovActions"><button type="button" data-edu-card="prev" '+(i===0?'disabled':'')+'>← Назад</button><button type="button" data-edu-card="audio">Озвучить</button><button type="button" data-edu-card="next" '+(i===cards.length-1?'disabled':'')+'>Дальше →</button></div><p data-audio-status role="status"></p>'};
+  deck.addEventListener('click',e=>{const a=e.target.closest('[data-edu-card]')?.dataset.eduCard;if(a==='flip')flipped=!flipped;
+   else if(a==='prev'||a==='next'){i=Math.max(0,Math.min(cards.length-1,i+(a==='next'?1:-1)));flipped=false}
+   else if(a==='audio'){const syn=window.speechSynthesis;if(!syn||!syn.getVoices().some(v=>/^en/i.test(v.lang))){deck.querySelector('[data-audio-status]').textContent='Английский голос в этом браузере недоступен.';return}const v=syn.getVoices();const u=new SpeechSynthesisUtterance(cards[i][0]);u.voice=v.find(x=>x.lang==='en-GB')||v.find(x=>/^en/i.test(x.lang));u.lang=u.voice.lang;u.rate=.82;syn.cancel();syn.speak(u);return}
+   else return;draw();deck.querySelector('[data-edu-card="'+a+'"]:not(:disabled)')?.focus();});
+  draw();
+ });
+}
 function openW3Task(id){
+ if(id==='hw-education-cards'){openOverviewEduCards();return}
  const fromNav=!!document.getElementById('navRoot')&&document.getElementById('fullScreenPanel').style.display!=='none';
  const t=taskDef(id),st=w3Get(id);
  PL={id:id,t:t,pos:0,a:st.done?st.done.answers:Object.assign({},st.draft||{}),mode:st.done?'result':t.type==='speak'?'speak':'solve',onlyWrong:false,fromNav:fromNav};
@@ -3171,6 +3197,7 @@ body.evHomeOn .evHome{display:block}
 
  /* главный экран */
  const home=document.createElement('section');home.className='evHome';home.id='evHome';document.querySelector('.main').prepend(home);
+ home.addEventListener('click',e=>{const btn=e.target.closest('[data-ov-id]');if(btn)openW3Task(btn.dataset.ovId)});
  function wk(w){let d=0,t=0;for(let i=0;i<3;i++){if(w===ACTIVE_WEEK&&!ARINA_OPEN_LESSONS.includes(i))continue;const p=lessonProgress(w,i);d+=p[0];t+=p[1]}return[d,t]}
  function spark(vals,col){const n=vals.length;if(n<2)vals=[0].concat(vals);const mx=Math.max(1,...vals),mn=Math.min(...vals),W=200,H=40;
   const pts=vals.map((v,i)=>[i*W/(vals.length-1),H-4-((v-mn)/(Math.max(mx-mn,1)))*(H-10)]);
@@ -3186,7 +3213,7 @@ body.evHomeOn .evHome{display:block}
   const cw=W[ACTIVE_WEEK],cp=cw[1]?Math.round(cw[0]*100/cw[1]):0,w=weeks[ACTIVE_WEEK];
   const stat=(c,i,t,val,sp,foot,fn)=>'<div class="evStat" style="--c:'+c+'" onclick="'+fn+'"><h4>'+ic(i)+t+'</h4><div class="evVal">'+val+'</div>'+spark(sp,c)+'<div class="evFoot"><i></i>'+foot+'</div></div>';
   const first=(window.hwbFirst&&hwbFirst())||open[0]||debt[0];const HC=window.hwbCount?hwbCount():{left:open.length,all:ids.length,done:done,older:debt.length};
-  let html='<section class="arinaUpcoming" aria-label="Upcoming Homework"><div class="arinaUpcomingHead"><strong>Upcoming Homework</strong><button type="button" onclick="openNavigator()">Вся домашняя</button></div><div class="arinaUpcomingRows">'+((window.hwbUpcoming&&hwbUpcoming())||'<div class="evEmpty">Всё сдано</div>')+'</div></section><div class="evHero"><div class="evHeroTxt"><h1>'+hello()+', Arina</h1>'+(window.hwbHero?hwbHero():'<p>'+(open.length?'Осталось сдать: <b>'+open.length+'</b>':'Весь Homework сдан')+'</p>')+(first?'<button class="evBtn" onclick="openW3Task(\''+first+'\')">Продолжить Homework</button>':'<button class="evBtn" onclick="evGo(\'lessons\')">Мои уроки</button>')+'</div><div class="evHeroPic"><img src="img/hero-desk.jpg" alt="" onerror="this.remove()"></div></div>';
+  let html='<section id="arinaOverviewHighlights" class="ovHighlights" aria-label="Education and completed work"><article class="ovHighlight ovEducation"><h2>Education</h2><p>Карточки и фразовые глаголы по теме.</p><div class="ovActions"><button type="button" data-ov-id="hw-education-cards">Карточки</button><button type="button" data-ov-id="hw-education-phrasals">Фразовые глаголы</button></div></article><article class="ovHighlight"><h2>СтатГрад · АЯ2610101</h2><p><strong class="ovDone">Выполнено</strong></p><div class="ovActions"><button type="button" data-ov-id="hw-statgrad-20261205">Открыть вариант</button></div></article></section><section class="arinaUpcoming" aria-label="Upcoming Homework"><div class="arinaUpcomingHead"><strong>Upcoming Homework</strong><button type="button" onclick="openNavigator()">Вся домашняя</button></div><div class="arinaUpcomingRows">'+((window.hwbUpcoming&&hwbUpcoming())||'<div class="evEmpty">Всё сдано</div>')+'</div></section><div class="evHero"><div class="evHeroTxt"><h1>'+hello()+', Arina</h1>'+(window.hwbHero?hwbHero():'<p>'+(open.length?'Осталось сдать: <b>'+open.length+'</b>':'Весь Homework сдан')+'</p>')+(first?'<button class="evBtn" onclick="openW3Task(\''+first+'\')">Продолжить Homework</button>':'<button class="evBtn" onclick="evGo(\'lessons\')">Мои уроки</button>')+'</div><div class="evHeroPic"><img src="img/hero-desk.jpg" alt="" onerror="this.remove()"></div></div>';
   html+='<div class="evSecHead"><h2>Learning Overview</h2><button onclick="openNavigator()">View all</button></div><div class="evStats">'+
    stat('var(--ev-blue)','book','Lessons this week',(ARINA_OPEN_LESSONS.length)+' <small>из 3 открыто</small>',doneS,'сделано за неделю: '+cw[0],"evGo('lessons')")+
    stat('var(--ev-red)','task','Homework Due',HC.left+' <small>осталось</small>',leftS,'раньше (октябрь): '+HC.older,"evGo('hw')")+
