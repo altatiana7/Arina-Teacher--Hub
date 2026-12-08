@@ -1699,8 +1699,8 @@ function renderW3OralCard(){
 }
 function w3OralWord(d){const n=W3_ORAL[w3Oral.i].words.length;w3Oral.w=(w3Oral.w+d+n)%n;renderW3OralCard()}
 /* always show the newest published version: compare the build mark with the server copy and reload once */
-const ARINA_BUILD='20261126test';
-window.addEventListener('load',()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/<!-- build:(\w+) -->/);if(m&&m[1]!==ARINA_BUILD&&sessionStorage.getItem('arinaReloaded')!==m[1]){sessionStorage.setItem('arinaReloaded',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})});
+const ARINA_BUILD='20261208topics';
+window.addEventListener('load',()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/<!-- build:(\w+) -->/);if(m&&m[1]!==ARINA_BUILD&&sessionStorage.getItem('arinaReloaded')!==m[1]){sessionStorage.setItem('arinaReloaded',m[1]);const next=new URL(location.href);next.searchParams.set('v',m[1]);location.replace(next.href)}}).catch(()=>{})});
 window.addEventListener('online',arinaFlushPending);
 window.addEventListener('load',()=>setTimeout(arinaFlushPending,1500));
 /* ---------- «сдано» берётся из базы: на любом телефоне / компьютере Арины и у учителя ---------- */
@@ -2757,7 +2757,7 @@ const EX={grammar1924:['19–24 · Грамматика','<div class="examCard">
 function renderExam(id){closeLesson();closeFullScreen();if(id==='grammar1924'||id==='wordformation'){exam26Mode=id==='grammar1924'?'grammar':'wf';exam26Index=0;renderExam26View();return}['weekView','examView','trainerView'].forEach(x=>document.getElementById(x).style.display='');document.body.classList.remove('fullWeek');document.getElementById('weekView').classList.remove('on');document.getElementById('trainerView').classList.remove('on');document.getElementById('examView').classList.add('on');document.querySelectorAll('.wbtn').forEach(b=>b.classList.remove('active'));const e=EX[id];document.getElementById('examView').innerHTML='<div class="hero"><div class="eyebrow">Структура ЕГЭ · английский язык</div><h1>'+e[0]+'</h1><p>Баллы, время и критерии собраны в одном компактном блоке.</p></div><div class="examCard">'+e[1]+'<a class="official" href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Официальные проекты ФИПИ 2027 ↗</a></div>';if(innerWidth<801)document.getElementById('side').classList.remove('open');scrollTo({top:0,behavior:'smooth'})}
 document.getElementById('mobileBtn').onclick=()=>document.getElementById('side').classList.toggle('open');renderButtons();renderWeek(ACTIVE_WEEK);
 </script>
-<!-- build:20261126test -->
+<!-- build:20261208topics -->
 
 <script id="arinaRussiaScript">
 (function(){
@@ -3184,7 +3184,7 @@ body.evHomeOn .evHome{display:block}
  const side=document.getElementById('side');
  const item=(k,i,t)=>'<button type="button" class="evItem evKeep" data-k="'+k+'" onclick="evGo(\''+k+'\')">'+ic(i)+t+(k==='hw'?'<em id="evLeft" style="display:none"></em>':'')+'</button>'+(['lessons','topics','trainers'].includes(k)?'<div class="evGroup evKeep" id="evG-'+k+'"></div>':'');
  const keep=document.createElement('div');
- keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('home','home','Overview')+item('lessons','book','My Lessons')+item('hw','task','Homework')+item('topics','topic','Topics')+'<button type="button" class="evItem evKeep evStatGrad" data-statgrad><span>СтатГрад<small>Выполнено</small></span></button>'+item('trainers','train','Trainers')+'<a class="evItem evKeep" href="./pamyatki-lexis.html?v=3" target="_blank" rel="noopener" style="text-decoration:none">'+ic('book')+'Памятки</a>';
+ keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('home','home','Overview')+item('lessons','book','My Lessons')+item('hw','task','Homework')+'<button type="button" class="evItem evKeep evStatGrad" data-statgrad><span>СтатГрад<small>Выполнено</small></span></button>'+item('topics','topic','Topics')+item('trainers','train','Trainers')+'<a class="evItem evKeep" href="./pamyatki-lexis.html?v=3" target="_blank" rel="noopener" style="text-decoration:none">'+ic('book')+'Памятки</a>';
  const nodes=[...keep.children];
  function classify(el){if(el.classList.contains('sidehead'))return 'skip';if(el.classList.contains('navTopBtn'))return 'drop';if(el.id==='weekBtns')return 'lessons';if(el.classList.contains('arinaTopicButtons'))return 'topics';return 'trainers'}
  const old=[...side.children];nodes.forEach(n=>side.appendChild(n));
@@ -3235,8 +3235,8 @@ body.evHomeOn .evHome{display:block}
   let cum=0;const cumS=doneS.map(v=>cum+=v);
   const cw=W[ACTIVE_WEEK],cp=cw[1]?Math.round(cw[0]*100/cw[1]):0,w=weeks[ACTIVE_WEEK];
   const stat=(c,i,t,val,sp,foot,fn)=>'<div class="evStat" style="--c:'+c+'"'+(fn?' onclick="'+fn+'"':'')+'><h4>'+ic(i)+t+'</h4><div class="evVal">'+val+'</div>'+spark(sp,c)+'<div class="evFoot"><i></i>'+foot+'</div></div>';
-  const first=(window.hwbFirst&&hwbFirst())||open[0]||debt[0];const HC=window.hwbCount?hwbCount():{left:open.length,all:ids.length,done:done,older:debt.length};
-  let html='<div class="evHero"><div class="evHeroTxt"><h1>'+hello()+', Arina</h1>'+(window.hwbHero?hwbHero():'<p>'+(open.length?'Осталось сдать: <b>'+open.length+'</b>':'Весь Homework сдан')+'</p>')+(first?'<button class="evBtn" onclick="openW3Task(\''+first+'\')">Продолжить Homework</button>':'<button class="evBtn" onclick="evGo(\'lessons\')">Мои уроки</button>')+'</div><div class="evHeroPic"><img src="img/hero-desk.jpg" alt="" onerror="this.remove()"></div></div>';
+  const HC=window.hwbCount?hwbCount():{left:open.length,all:ids.length,done:done,older:debt.length};
+  let html='<div class="evHero"><div class="evHeroTxt"><h1>'+hello()+', Arina</h1>'+(window.hwbHero?hwbHero():'<p>'+(open.length?'Осталось сдать: <b>'+open.length+'</b>':'Весь Homework сдан')+'</p>')+'</div><div class="evHeroPic"><img src="img/hero-desk.jpg" alt="" onerror="this.remove()"></div></div>';
   html+='<div class="evSecHead"><h2>Learning Overview</h2></div><div class="evStats">'+
    stat('var(--ev-blue)','book','Lessons this week',(ARINA_OPEN_LESSONS.length)+' <small>из 3 открыто</small>',doneS,'сделано за неделю: '+cw[0],"evGo('lessons')")+
    stat('var(--ev-red)','task','Homework Due',HC.left+' <small>осталось</small>',leftS,'раньше (октябрь): '+HC.older,"")+
@@ -3252,11 +3252,11 @@ body.evHomeOn .evHome{display:block}
   return html;
  }
  function paint(){const ids=arinaAssigned().filter(id=>taskDef(id)),n=window.hwbCount?hwbCount().left:ids.filter(id=>!w3Get(id).done).length;const e=document.getElementById('evLeft');if(e){e.textContent=n;e.style.display=n?'':'none'}const b=document.getElementById('evBell');if(b)b.classList.toggle('has',n>0);if(document.body.classList.contains('evHomeOn'))home.innerHTML=homeHTML()}
- window.evHome=function(){document.body.classList.add('evHomeOn');home.innerHTML=homeHTML();setOn('home');openG('none');if(innerWidth<801)side.classList.remove('open');scrollTo(0,0)};
+ window.evHome=function(){document.body.classList.add('evHomeOn');home.innerHTML=homeHTML();setOn('home');openG(innerWidth>=801?'topics':'none',true);if(innerWidth<801)side.classList.remove('open');scrollTo(0,0)};
  ['renderWeek','renderExam','renderTrainer','renderExam26View'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;const wr=function(){document.body.classList.remove('evHomeOn');if(n==='renderWeek')setOn('lessons');return f.apply(this,arguments)};window[n]=wr;try{eval(n+'=wr')}catch(e){}});
  const rf=window.w3Refresh;if(typeof rf==='function'){const wr=function(){rf.apply(this,arguments);try{paint()}catch(e){}};window.w3Refresh=wr;try{w3Refresh=wr}catch(e){}}
  evHome();paint();
- if(new URLSearchParams(location.search).get('section')==='topics')evGo('topics');
+ if(new URLSearchParams(location.search).get('section')==='topics'){if(innerWidth<801)evGo('topics');else setOn('topics');}
 })();
 </script>
 <style id="heroDesk">/* баннер приветствия: фото на всю ширину, текст слева на сиреневом фоне */
