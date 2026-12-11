@@ -25,7 +25,126 @@ function ruDay(x){return ru(x,{weekday:'long',day:'numeric',month:'long'})}
 function ruShort(x){return ru(x,{day:'numeric',month:'long'})+' · '+ru(x,{weekday:'short'})}
 window.ArinaCal={DAYS:DAYS,d0:d0,iso:iso,isLesson:isLesson,lessonOnOrBefore:lessonOnOrBefore,nextLessonAfter:nextLessonAfter,currentLesson:currentLesson,ru:ru,ruDay:ruDay,ruShort:ruShort};
 
+/* 11 декабря · Education: готовый банк заданий ФИПИ и тренажёр писем, № 58. */
+if(typeof W3_TASKS!=='undefined'){
+ Object.assign(W3_TASKS,{
+  "hw1211-edu-boston-wf": {
+    "label": "Homework · Education · 12 декабря",
+    "part": "C",
+    "title": "Education · Словообразование · Boston Public Library",
+    "sub": "Открытый банк ФИПИ · 6 пропусков",
+    "type": "gap",
+    "tight": true,
+    "big": true,
+    "intro": "Определи часть речи и измени слово в скобках. Отправь результат после проверки.",
+    "sets": [
+      {
+        "title": "Boston Public Library",
+        "start": 1,
+        "lines": [
+          [
+            "Dating from 1852, Boston Public Library contributes much to Boston’s reputation as the “Athens of America”. The old building is notable for its magnificent facade and interior art. ___ can pick up a free brochure.",
+            "VISIT",
+            [
+              "visitors"
+            ],
+            ""
+          ],
+          [
+            "The brochure will be ___ to visitors.",
+            "HELP",
+            [
+              "helpful"
+            ],
+            ""
+          ],
+          [
+            "___, free guided tours depart from the entrance hall at various times.",
+            "ALTERNATIVE",
+            [
+              "alternatively"
+            ],
+            ""
+          ],
+          [
+            "This ___ building, inspired by Italian Renaissance, can boast of enormous bronze doorways, iron gates and lanterns.",
+            "ORIGIN",
+            [
+              "original"
+            ],
+            ""
+          ],
+          [
+            "From there a marble staircase leads the guests inside. Besides this ___ artistry, the library holds untold treasures in its special collections, including John Adams’ personal library.",
+            "AMAZE",
+            [
+              "amazing"
+            ],
+            ""
+          ],
+          [
+            "If you visit this place once, it will be ___ for you to forget it.",
+            "POSSIBLE",
+            [
+              "impossible"
+            ],
+            ""
+          ]
+        ]
+      }
+    ]
+  },
+  "hw1211-edu-sam37": {
+    "label": "Homework · Education · 12 декабря",
+    "part": "C",
+    "title": "Education · Письмо 37 · Work or study",
+    "sub": "Тренажёр писем ФИПИ, № 58 · 100–140 слов",
+    "type": "write",
+    "letter": true,
+    "intro": "Напиши письмо, проверь его по чек-листу и отправь учителю.",
+    "check": [
+      [
+        "Dear Sam,",
+        1
+      ],
+      [
+        "Поблагодарила за письмо",
+        1
+      ],
+      [
+        "Ответила на все три вопроса Сэма",
+        1
+      ],
+      [
+        "Задала три вопроса о свадьбе его сестры",
+        1
+      ],
+      [
+        "Есть завершающая фраза, пожелание и имя",
+        0
+      ],
+      [
+        "100–140 слов",
+        0
+      ]
+    ],
+    "items": [
+      [
+        "<span class=\"plEy\">Письмо 37 · Work or study</span><span class=\"plLet\">You have received an email message from your English-speaking pen-friend Sam:<br>From: Sam@mail.uk<br>To: Russian_friend@ege.ru<br>Subject: Work or study<br>…I really don’t know whether to enter a college or to start working after finishing<br>school. What are your plans? Do many Russian school-leavers continue their<br>education in universities, why? Where can a teenager work in Russia after finishing<br>school?<br>My elder sister is getting married next week, it will be a big wedding…</span><span class=\"plFrom\">Write an email to Sam.<br>In your message:<br>- answer his questions;<br>- ask 3 questions about his sister’s wedding.<br>Write 100–140 words.<br>Remember the rules of email writing.</span>",
+        "",
+        "Dear Sam,",
+        14
+      ]
+    ]
+  }
+});
+ const ids=["hw1211-edu-boston-wf","hw1211-edu-sam37"];
+ if(typeof ARINA_ASSIGNED_DEFAULT!=='undefined')ids.forEach(id=>{if(!ARINA_ASSIGNED_DEFAULT.includes(id))ARINA_ASSIGNED_DEFAULT.push(id)});
+ try{const key='arinaHwAdd-20261211-edu';if(!localStorage.getItem(key)){const assigned=JSON.parse(localStorage.getItem('arinaAssigned')||'null');if(Array.isArray(assigned)){ids.forEach(id=>{if(!assigned.includes(id))assigned.push(id)});localStorage.setItem('arinaAssigned',JSON.stringify(assigned))}localStorage.setItem(key,'1')}}catch(e){}
+}
+
 window.ARINA_HW_LIST=[
+ {"given":"2026-12-11","tasks":[["hw1211-edu-boston-wf","Education · Словообразование · Boston Public Library","auto"],["hw1211-edu-sam37","Education · Письмо 37 · Work or study","write"]]},
  {given:'2026-12-05',tasks:[['hw-statgrad-20261205','СтатГрад · АЯ2610101 · Listening, Reading, Grammar, Vocabulary, Writing 37','auto']]},
  {given:'2026-12-03',tasks:[['hw1203-reading11','ЕГЭ · Чтение 11 · A map made by students','auto'],['hw1203-reading12','ЕГЭ · Чтение 12–18 · The school radio archive','auto'],['hw-education-cards','Education · Карточки','open'],['hw-education-phrasals','Education · Фразовые глаголы','auto']]},
  {given:'2026-11-25',tasks:[['hw1125-essay','Эссе 38.1 · Volunteering','write'],['hw1126-errors-reading','Тест по ошибкам · лексика и чтение','auto']]},
