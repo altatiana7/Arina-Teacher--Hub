@@ -34,12 +34,12 @@ function open(id){
  const answers={...(st.done?.answers||st.draft||{})};
  if(typeof w3StopSpeak==='function')w3StopSpeak();
  PL=null;
- openFullScreen('','<section id="ahWork"><header><button type="button" id="ahBack">← Homework</button><strong>'+name(id)+'</strong><div class="ahStrip">'+group.map(k=>nav(k,id===k)).join('')+'</div><button type="button" id="ahToggle">'+(gr?'Лексика':'Грамматика')+' →</button></header>'+
+ openFullScreen('','<section id="ahWork"><header><button type="button" id="ahBack">← К домашке</button><strong>'+name(id)+'</strong><div class="ahStrip">'+group.map(k=>nav(k,id===k)).join('')+'</div><button type="button" id="ahToggle">'+(gr?'Лексика':'Грамматика')+' →</button></header>'+
  '<div class="ahSub"><b>Вариант '+number(id)+'</b><span>'+(gr?'Измени форму слова в рамке.':'Выбери слово для каждого пропуска.')+'</span></div>'+
  '<div id="ahSheet"></div><footer><div aria-live="polite" id="ahStatus"></div><button id="ahSend" type="button"></button></footer></section>');
  const root=document.getElementById('ahWork'),find=s=>root.querySelector(s),btn=find('#ahSend'),status=find('#ahStatus');
  const fields=[],locked=!!st.done;
- find('#ahBack').onclick=()=>{evGo('hw');const b=Array.from(document.querySelectorAll('#navRoot .navPane')).find(p=>p.querySelector('.ahMenu'));if(b)navShowWeek(+b.dataset.w)};
+ find('#ahBack').onclick=()=>{evGo('hw');document.querySelector('#arDesk [data-variant='+id+']')?.focus({preventScroll:true})};
  find('#ahToggle').onclick=()=>openW3Task((gr?'hw1214-v':'hw1214-g')+number(id));
  const current=()=>document.getElementById('ahWork')===root&&root.closest('#fullScreenPanel').style.display!=='none';
  function info(){
@@ -56,7 +56,7 @@ function open(id){
   f.addEventListener('input',()=>{
    if(locked||sending.has(id)||done(id))return;
    if(f.value.trim())answers[q]=f.value;else delete answers[q];
-   w3Set(id,{draft:answers});info();
+   w3Set(id,{draft:answers,edited:Date.now()});info();
   });
   return f;
  }
@@ -106,9 +106,4 @@ function open(id){
 }
 w3Refresh();
 if(document.body.classList.contains('evHomeOn'))evHome();
-if(new URLSearchParams(location.search).get('assignment')==='1214'){
- evGo('hw');
- const panel=document.querySelector('#navRoot .navPane:has(.ahMenu)');
- if(panel)navShowWeek(+panel.dataset.w);
-}
 })();

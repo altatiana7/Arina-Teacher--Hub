@@ -8,6 +8,7 @@ function def(id){try{return taskDef(id)}catch(e){return null}}
 function done(id){return !!w3Get(id).done}
 function batches(){return arinaHwBatches().map(b=>{const tasks=b.tasks.filter(t=>def(t.id));const must=tasks.filter(t=>t.kind!=='open');
  return Object.assign({},b,{tasks:tasks,must:must,left:must.filter(t=>!done(t.id)),doneN:must.filter(t=>done(t.id)).length})}).filter(b=>b.tasks.length)}
+window.arinaDeskBatches=batches;
 function listed(){const s={};batches().forEach(b=>b.tasks.forEach(t=>s[t.id]=1));return s}
 /* то, что задано раньше (октябрь) и ещё не сдано */
 function olderLeft(){const s=listed();let ids=[];try{ids=arinaAssigned().filter(id=>def(id)&&!s[id]&&!done(id))}catch(e){}return ids}
@@ -23,8 +24,8 @@ function rowHTML(t,n){
  const mark=d?('✓ сдано'+(d.date?' · '+String(d.date).split(',')[0]:'')+(T.type==='write'||T.type==='speak'||!d.total?'':' · '+d.score+' / '+d.total)):t.kind==='open'?'тренировка · открыто всегда':started?'начато · продолжить':'не сдано';
  return '<button type="button" class="navRow hwbRow '+(d?'done':t.kind==='open'?'':'due')+'" onclick="openW3Task(\''+t.id+'\')"><span><em class="hwbN">'+n+'</em>'+T.title+'</span><i>'+mark+'</i></button>';
 }
-window.openHwBoard=function(){
- const B=batches(),cur=current(B),old=olderLeft();
+window.openHwBoard=function(requested){
+ const B=batches(),cur=B.find(b=>b.given===requested)||current(B),old=olderLeft();
  if(!B.length){if(oldNavigator)oldNavigator();return}
  let tabs='',panes='';
  B.forEach((b,k)=>{const on=b===cur,over=b.left.length&&b.due<C.iso(new Date());
@@ -35,6 +36,8 @@ window.openHwBoard=function(){
  });
  tabs+='<button type="button" class="navTab'+(old.length?' left':'')+'" onclick="openHwOlder()"><b>Раньше · октябрь</b><small>'+(old.length?'не сдано '+old.length:'всё сдано')+'</small></button>';
  openFullScreen('','<div class="nav navTight hwb" id="navRoot"><div class="navTop"><h1>Homework</h1><div class="hwbNow">'+todayLine()+'</div></div><div class="navTabs">'+tabs+'</div>'+panes+'</div>');
+ const back=document.querySelector('#fullScreenPanel .fullScreenBack');
+ if(back&&document.body.classList.contains('deskOn')){back.textContent='← К домашке';back.onclick=()=>evGo('hw')}
  try{PL=null}catch(e){}
 };
 window.openHwOlder=function(){if(oldNavigator)oldNavigator()};
