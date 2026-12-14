@@ -3,9 +3,16 @@
    письмо 37, эссе 38 и задание 4 (сравнение картинок) закрыты.
    Страница темы открывается панелью поверх хаба, как тема RUSSIA. */
 (function(){
-/* 24.10: сдано по отчёту (грамматика 3–6, словообразование 3–5); Phobias (w7) сдано пустым — снова «сделать» */
-(function(){try{const F='arinaFamily:fix-20261024';if(localStorage.getItem(F))return;const o=JSON.parse(localStorage.getItem('arinaFamily:done')||'{}')||{};['g3','g4','g5','g6','w3','w4','w5'].forEach(k=>{if(!o[k])o[k]=Date.parse('2026-10-24T09:00:00Z');});delete o.w7;localStorage.setItem('arinaFamily:done',JSON.stringify(o));localStorage.setItem(F,'1');}catch(e){}})();
-const V='13';
+/* Manual receipts. Remove only the obsolete preset timestamp, never a learner's own entry. */
+(function(){try{
+ const key='arinaFamily:done',o=JSON.parse(localStorage.getItem(key)||'{}')||{};
+ const preset=Date.parse('2026-10-24T09:00:00Z');
+ for(const k of ['g4','g5','w3','w4','w5'])if(o[k]===preset)delete o[k];
+ for(const k of ['g3','g6','w7','r1','r2','r3'])if(!o[k])o[k]=true;
+ localStorage.setItem(key,JSON.stringify(o));
+ localStorage.setItem('arinaFamily:fix-20261024','1');
+}catch(e){}})();
+const V='14';
 /* что нужно сделать по вкладкам (как в family/todo.js) */
 const TODO_LIST={words:['t1-1','t1-2','t2-1','t2-2','iv1','iv2'],gw:['g3','g4','g5','g6','w3','w4','w5','w7'],read:['r1','r2','r3']};
 const doneMap=()=>{try{return JSON.parse(localStorage.getItem('arinaFamily:done')||'{}')||{};}catch(e){return {};}};
@@ -44,7 +51,7 @@ function show(id){const p=panel(),t=TABS.find(x=>x[0]===id);if(!t||!t[2])return;
  const [path,hash]=t[2].split('#');p.querySelector('iframe').src=path+'?v='+V+(hash?'#'+hash:'');}
 /* подсветка: сколько осталось сделать на каждой вкладке и в теме */
 function refresh(){const p=document.getElementById('arinaFamilyPanel');
- if(p)p.querySelectorAll('[data-fam-tab]').forEach(b=>{const t=b.dataset.famTab;if(!TODO_LIST[t])return;const n=leftOf(t);let i=b.querySelector('i');if(!i){i=document.createElement('i');b.append(i);}i.textContent=n?'осталось '+n:'✓ сделано';b.classList.toggle('ftodo',n>0);b.classList.toggle('fdone',n===0);b.title=n?'To do: '+n:'Done';});
+ if(p)p.querySelectorAll('[data-fam-tab]').forEach(b=>{const t=b.dataset.famTab;if(!TODO_LIST[t])return;const n=leftOf(t);let i=b.querySelector('i');if(!i){i=document.createElement('i');b.append(i);}i.textContent=n?'осталось '+n:'✓ сдано';b.classList.toggle('ftodo',n>0);b.classList.toggle('fdone',n===0);b.title=n?'To do: '+n:'Done';});
  const fb=document.querySelector('.famTopic small');if(fb){const n=leftOf('words')+leftOf('gw')+leftOf('read');fb.innerHTML=n?'homework · <b>осталось '+n+'</b>':'homework · всё сделано ✓';}}
 window.famTodoRefresh=function(){refresh();const dp=document.getElementById('duePanel');if(dp&&typeof window.duePanelHTML==='function')dp.outerHTML=window.duePanelHTML();};
 function close(){const p=document.getElementById('arinaFamilyPanel');if(!p)return;try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}catch(e){}p.classList.remove('open');p.querySelector('iframe').src='about:blank';document.body.style.overflow='';}

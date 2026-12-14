@@ -1,5 +1,12 @@
-/* 24.10: сдано по отчёту (грамматика 3–6, словообразование 3–5); Phobias (w7) сдано пустым — снова «сделать» */
-(function(){try{const F='arinaFamily:fix-20261024';if(localStorage.getItem(F))return;const o=JSON.parse(localStorage.getItem('arinaFamily:done')||'{}')||{};['g3','g4','g5','g6','w3','w4','w5'].forEach(k=>{if(!o[k])o[k]=Date.parse('2026-10-24T09:00:00Z');});delete o.w7;localStorage.setItem('arinaFamily:done',JSON.stringify(o));localStorage.setItem(F,'1');}catch(e){}})();
+/* Manual receipts. Remove only the obsolete preset timestamp, never a learner's own entry. */
+(function(){try{
+ const key='arinaFamily:done',o=JSON.parse(localStorage.getItem(key)||'{}')||{};
+ const preset=Date.parse('2026-10-24T09:00:00Z');
+ for(const k of ['g4','g5','w3','w4','w5'])if(o[k]===preset)delete o[k];
+ for(const k of ['g3','g6','w7','r1','r2','r3'])if(!o[k])o[k]=true;
+ localStorage.setItem(key,JSON.stringify(o));
+ localStorage.setItem('arinaFamily:fix-20261024','1');
+}catch(e){}})();
 /* Что Арине нужно сделать в теме Family: список заданий и отметки «сделано».
    Отметки хранятся в браузере Арины (как и остальные её задания на сайте), ответы не хранятся. */
 const TODO=(function(){
@@ -17,8 +24,8 @@ const TODO=(function(){
   function left(tab){const o=load();return (tab?LIST[tab]:[].concat(...Object.values(LIST))).filter(k=>!o[k]).length;}
   /* подпись для варианта: «to do» или «done» */
   function tag(k){return is(k)?' · done ✓':' · to do';}
-  /* кнопка-вариант: жёлтая «сделать» или зелёная «✓ сделано»; выбранная обведена синим */
+  /* кнопка-вариант: жёлтая «сделать» или зелёная «✓ сдано»; выбранная обведена синим */
   function chip(label,k,cur,fn){const b=document.createElement('button');b.type='button';b.className='vc '+(is(k)?'ok':'todo')+(cur?' cur':'');
-    b.innerHTML='<span>'+label+'</span><em>'+(is(k)?'✓ сделано':'сделать')+'</em>';b.title=is(k)?'Сделано':'Нужно сделать';b.onclick=fn;return b;}
+    b.innerHTML='<span>'+label+'</span><em>'+(is(k)?'✓ сдано':'сделать')+'</em>';b.title=is(k)?'Сделано':'Нужно сделать';b.onclick=fn;return b;}
   return {is,mark,left,tag,LIST,chip};
 })();

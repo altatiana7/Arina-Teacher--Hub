@@ -22,7 +22,7 @@ const stat=side.querySelector('[data-statgrad]');stat.insertAdjacentHTML('afterb
 const topics=side.querySelector('[data-k="topics"]');topics.insertAdjacentHTML('beforebegin','<hr class="evKeep">');
 const archiveButton=doc.createElement('button');
 archiveButton.type='button';archiveButton.className='evKeep evItem arHistory';
-archiveButton.innerHTML=icon('archive')+'<span>Прошлая домашка<small></small></span>';
+archiveButton.innerHTML=icon('archive')+'<span>Прошлые задания<small></small></span>';
 side.querySelector('[data-k="hw"]').after(archiveButton);
 archiveButton.onclick=()=>openPastHomework();
 const resources=doc.querySelector('#evG-trainers');
@@ -55,7 +55,7 @@ list.onclick=()=>{
   btn.append(heading);if(hint)btn.append(hint);
   btn.onclick=()=>{closeFullScreen();item.click()};
   if(item.getAttribute('onclick')?.includes('vocabulary3036')){
-   if(hint)hint.textContent='Домашка · варианты 1–10';
+   if(hint)hint.textContent='Homework · варианты 1–10';
    btn.onclick=()=>{evGo('hw');desk.querySelector('.words .arStart,.words .arCell')?.focus()};
   }
   grid.append(btn);
@@ -90,9 +90,9 @@ function paint(){
  const prior=batches.filter(x=>x.given<b.given),latest=batches.filter(x=>x.given>b.given);
  const old=prior.reduce((sum,x)=>sum+x.left.length,0);
  const count=ids.filter(complete).length;
- const note=prior.length?'К '+month(prior[0].due):'Архив';
+ const note=prior.length?month(prior[0].due)+(prior[0].left.length?'':' ✓'):'Архив';
  archiveButton.querySelector('em')?.remove();
- if(old)archiveButton.insertAdjacentHTML('beforeend','<em aria-label="Не сдано за прошлые уроки: '+old+'">'+old+'</em>');
+ if(prior[0]?.left.length)archiveButton.insertAdjacentHTML('beforeend','<em aria-label="Не сдано за прошлые уроки: '+old+'">'+prior[0].left.length+'</em>');
  archiveButton.querySelector('small').textContent=note;
  archiveButton.title=old?'Несданных заданий за все прошлые уроки: '+old:'Открыть архив по датам';
  const help=desk.querySelector('.arGuide')?.open;
@@ -107,7 +107,7 @@ function paint(){
  latest.map(x=>'<button class="arFresh" data-date="'+x.given+'">К уроку '+month(x.due)+' · осталось '+x.left.length+icon('right')+'</button>').join('')+
  '<div class="arSets">'+card(ids.filter(id=>data[id].rows),true)+card(ids.filter(id=>data[id].choices),false)+'</div>'+
  '<div class="arHelp"><span>'+icon('mail')+'Отправляй каждый вариант учителю отдельно.</span><span class="arLegend"><i></i>Черновик '+icon('check')+'Сдано</span></div>'+
- '<div class="arBottom"><button class="arMobilePast" data-archive>'+icon('archive')+'Прошлая домашка'+(old?'<em>Осталось '+old+'</em>':'')+icon('chev')+'</button>'+
+ '<div class="arBottom"><button class="arMobilePast" data-archive>'+icon('archive')+'Прошлые задания'+(prior.length&&!prior[0].left.length?'<em>✓ Сдано</em>':'')+icon('chev')+'</button>'+
  '<details class="arGuide" '+(help?'open':'')+'><summary>'+icon('mail')+'Как сдать работу'+icon('chev')+'</summary><ol><li>Открой любой вариант и заполни все семь пропусков.</li><li>Нажми «Отправить учителю». Дождись галочки у номера варианта.</li><li>После отправки изменить ответы нельзя. Работу проверит учитель.</li></ol></details></div>';
 
 }
@@ -133,6 +133,28 @@ window.showArinaDesk=()=>{
  doc.querySelectorAll('[data-k="topics"]').forEach(b=>b.setAttribute('aria-expanded','false'));
  side.classList.remove('open');side.scrollTop=0;desk.replaceChildren();paint();scrollTo(0,0);
 };
+/* One week at a time, with a direct button for each available lesson. */
+window.showArinaLessons=function(w=ACTIVE_WEEK){
+ if(!Number.isInteger(w)||w<0||w>ACTIVE_WEEK)w=ACTIVE_WEEK;
+ side.classList.remove('open');
+ const groups=weeks.slice(0,ACTIVE_WEEK+1).map((_,j)=>'<button type="button" aria-pressed="'+(j===w)+'" data-week="'+j+'">Неделя '+(j+1)+'</button>').join('');
+ const rows=weeks[w].l.map((lesson,i)=>{
+  if(!ARINA_LESSONS[w+'-'+i]||(w===ACTIVE_WEEK&&!ARINA_OPEN_LESSONS.includes(i)))return '';
+  const [n,total]=lessonProgress(w,i);
+  return '<button type="button" data-lesson="'+i+'"><span>Урок '+(i+1)+'</span><b>'+w3Esc(lesson[0])+'</b><small>'+(total?(n===total?'✓ Выполнено':'Выполнено '+n+' из '+total):'Материалы')+'</small>'+icon('chev')+'</button>';
+ }).join('');
+ openFullScreen('','<section class="arPastView arCourse"><h1>Уроки</h1><nav aria-label="Недели">'+groups+'</nav><div>'+rows+'</div></section>');
+ const panel=doc.querySelector('#fullScreenPanel'),back=panel.querySelector('.fullScreenBack');
+ panel.scrollTop=0;back.textContent='← К заданиям';back.onclick=()=>evGo('hw');
+ panel.querySelectorAll('[data-week]').forEach(b=>b.onclick=()=>{showArinaLessons(+b.dataset.week);panel.querySelector('[aria-pressed=true]').focus()});
+ panel.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.lesson;
+  closeFullScreen();openLesson(w,i);
+  const a=doc.querySelector('#lessonPage .lessonBack');
+  if(a){a.textContent='← К урокам';a.onclick=()=>{arinaCurLesson=null;closeLesson();showArinaLessons(w)}}
+ });
+};
+
 const q=new URLSearchParams(location.search);
 if(!q.has('section')&&!q.has('hw')&&!q.has('task')||q.get('assignment')==='1214')showArinaDesk();else paint();
 })();

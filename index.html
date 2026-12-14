@@ -1029,7 +1029,7 @@ const W3_ORDER=['w3l1-revision','w3l1-meaning','w3l1-ege','w3l1-repair','w3l1-in
 const W3_HOMEWORK=['w3l1-future16','w3l1-transform','w3l1-personal','w3l1-reading-fipi','w3-future-fipi','w3-mix-fipi'];
 
 /* ---------- storage + sending ---------- */
-let w3Get=function(id){let state={};try{state=JSON.parse(localStorage.getItem('arinaTask:'+id)||'{}')||{}}catch(e){}return id==='hw-statgrad-20261205'?Object.assign({},state,{done:state.done||{teacherConfirmed:true}}):state};
+let w3Get=function(id){let state={};try{state=JSON.parse(localStorage.getItem('arinaTask:'+id)||'{}')||{}}catch(e){}return state};
 function w3Set(id,st){try{localStorage.setItem('arinaTask:'+id,JSON.stringify(st))}catch(e){}}
 function w3Esc(v){return String(v==null?'':v).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 function w3Plain(html){const d=document.createElement('div');d.innerHTML=html;return d.textContent.replace(/\s+/g,' ').trim()}
@@ -1180,6 +1180,10 @@ function taskDef(id){
 const w3GetRaw=w3Get;
 w3Get=function(id){
  const st=w3GetRaw(id);
+ if(!st.done && (window.arinaConfirmedIds?.has(id)||id==='hw-statgrad-20261205')){
+  let reset=false;try{reset=!!Number(localStorage.getItem('arinaReset:'+id))}catch(e){}
+  if(!reset)st.done={teacherConfirmed:true,legacy:true,answers:{},pending:false};
+ }
  if(!st.done&&(id==='w0l0'||id==='w0l1')){ /* results sent with the old Week 1 test stay locked */
   try{const old=JSON.parse(localStorage.getItem('submitted-'+id)||'null');if(old&&old.total){const a={};(old.answers||[]).forEach((v,i)=>{if(v!=null)a[i]=v});st.done={answers:a,score:old.score,total:old.total,date:old.date||'',pending:false,code:old.code||'',legacy:!(old.answers&&old.answers.length)}}}catch(e){}
  }
@@ -1437,7 +1441,7 @@ function duePanelHTML(){
  const pct=Math.round(done.length*100/ids.length);
  const row=id=>{const t=taskDef(id),st=w3Get(id),started=!st.done&&st.draft&&Object.keys(st.draft).length;
   return '<button type="button" class="dueRow" onclick="openW3Task(\''+id+'\')"><span class="dueText"><b>'+t.title+'</b><small>'+ru(t)+'</small></span><em>'+(started?'Продолжить':'Начать')+'</em></button>'};
- const doneRow=id=>{const t=taskDef(id),st=w3Get(id).done,kind=t.type==='write'?'текст отправлен':t.type==='speak'?'выполнено':(st.score+' / '+st.total);
+ const doneRow=id=>{const t=taskDef(id),st=w3Get(id).done,kind=st.teacherConfirmed?'✓ сдано':t.type==='write'?'текст отправлен':t.type==='speak'?'выполнено':(st.score+' / '+st.total);
   const open=t.type==='speak';
   return '<'+(open?'button type="button" onclick="openW3Task(\''+id+'\')"':'div')+' class="dueRow doneRow"><span class="dueText"><b>'+t.title+'</b><small>'+ru(t)+'</small></span><span class="doneMark">✓ Сдано · '+kind+'</span></'+(open?'button':'div')+'>'};
  return '<div class="duePanel" id="duePanel"><div class="dueHead"><b>Homework</b><span class="dueCount">сдано '+done.length+' из '+ids.length+'</span></div><div class="dueBar"><i style="width:'+pct+'%"></i></div>'+
@@ -1453,6 +1457,7 @@ function lessonProgress(w,i){const ids=lessonTaskIds(w,i);return [ids.filter(id=
 function w3StatusText(id){
  const d=w3Get(id).done,st=w3Get(id);
  if(!d)return st.draft&&Object.keys(st.draft).length?['начато · продолжить','wait']:['не начато',''];
+ if(d.teacherConfirmed)return ['✓ Сдано · у учителя','done'];
  const t=taskDef(id).type,res=t==='write'?'текст отправлен':t==='speak'?'выполнено':d.score+' / '+d.total;
  return d.pending?[res+' · ждёт отправки','wait']:[res+' · у учителя','done'];
 }
@@ -1642,7 +1647,7 @@ function plResultHTML(){
  const id=PL.id,t=PL.t,d=w3Get(id).done;if(!d)return '';
  const r=d.legacy?null:w3Details(id,d.answers),auto=t.type==='mc'||t.type==='gap'||t.type==='typed'||t.type==='read';
  const pct=d.total?Math.round(d.score/d.total*100):0;
- const big=auto?'<div class="plScore"><b>'+d.score+' / '+d.total+'</b><span>'+pct+'%</span></div>':'<div class="plScore"><b>'+(t.type==='write'?'Текст отправлен':'Выполнено')+'</b></div>';
+ const big=d.teacherConfirmed?'<div class="plScore"><b>✓ Сдано</b></div>':auto?'<div class="plScore"><b>'+d.score+' / '+d.total+'</b><span>'+pct+'%</span></div>':'<div class="plScore"><b>'+(t.type==='write'?'Текст отправлен':'Выполнено')+'</b></div>';
  const send=PL.sending?'<div class="plSend">Отправка учителю…</div>':d.pending?'<div class="plSend bad">Не удалось отправить учителю — проверь интернет. <button type="button" class="plBtn plMain" onclick="plResend()">Отправить ещё раз</button></div>':'<div class="plSend good">Работа у учителя'+(d.code?' · код '+d.code:'')+'. Повторная попытка закрыта.</div>';
  let list='';
  if(r){const wrong=r.details.filter(x=>!x.is_correct).length;
@@ -1700,7 +1705,7 @@ function renderW3OralCard(){
 }
 function w3OralWord(d){const n=W3_ORAL[w3Oral.i].words.length;w3Oral.w=(w3Oral.w+d+n)%n;renderW3OralCard()}
 /* always show the newest published version: compare the build mark with the server copy and reload once */
-const ARINA_BUILD='20261208topics';
+const ARINA_BUILD='20261214desk5';
 window.addEventListener('load',()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/<!-- build:(\w+) -->/);if(m&&m[1]!==ARINA_BUILD&&sessionStorage.getItem('arinaReloaded')!==m[1]){sessionStorage.setItem('arinaReloaded',m[1]);const next=new URL(location.href);next.searchParams.set('v',m[1]);location.replace(next.href)}}).catch(()=>{})});
 window.addEventListener('online',arinaFlushPending);
 window.addEventListener('load',()=>setTimeout(arinaFlushPending,1500));
@@ -1730,13 +1735,14 @@ async function arinaSyncDone(){
  });
  rows.forEach(r=>{
   const id=r.test_id;if(!id||!W3_TASKS[id]&&!(()=>{try{return taskDef(id)}catch(e){return null}})())return;
-  const st=w3Get(id);if(st.done)return;
+  const st=w3Get(id);if(st.done&&!st.done.teacherConfirmed)return;
   let reset=0;try{reset=+localStorage.getItem('arinaReset:'+id)||0}catch(e){}
   if(reset&&new Date(r.created_at).getTime()<reset)return; /* учитель открыл задание заново */
   st.done={answers:{},score:+r.score||0,total:+r.max_score||0,date:r.created_at?new Date(r.created_at).toLocaleDateString('ru-RU'):'',pending:false,code:'',legacy:true,server:true};
   delete st.draft;w3Set(id,st);changed=true;
  });
- if(changed){w3Refresh();if(arinaCurLesson&&!document.body.classList.contains('deskOn')&&!document.querySelector('#fullScreenPanel.on, .fullScreen.on'))openLesson(arinaCurLesson[0],arinaCurLesson[1])}
+ if(changed){w3Refresh();if(document.querySelector('#arPastDate')&&document.querySelector('#fullScreenPanel')?.style.display==='block')openPastHomework(document.querySelector('#arPastDate').value);
+ if(arinaCurLesson&&document.querySelector('#lessonPage')?.style.display==='block'&&!document.body.classList.contains('deskOn')&&!document.querySelector('#fullScreenPanel.on, .fullScreen.on'))openLesson(arinaCurLesson[0],arinaCurLesson[1])}
 }
 window.addEventListener('load',()=>setTimeout(arinaSyncDone,600));
 window.addEventListener('online',arinaSyncDone);
@@ -2758,7 +2764,7 @@ const EX={grammar1924:['19–24 · Грамматика','<div class="examCard">
 function renderExam(id){closeLesson();closeFullScreen();if(id==='grammar1924'||id==='wordformation'){exam26Mode=id==='grammar1924'?'grammar':'wf';exam26Index=0;renderExam26View();return}['weekView','examView','trainerView'].forEach(x=>document.getElementById(x).style.display='');document.body.classList.remove('fullWeek');document.getElementById('weekView').classList.remove('on');document.getElementById('trainerView').classList.remove('on');document.getElementById('examView').classList.add('on');document.querySelectorAll('.wbtn').forEach(b=>b.classList.remove('active'));const e=EX[id];document.getElementById('examView').innerHTML='<div class="hero"><div class="eyebrow">Структура ЕГЭ · английский язык</div><h1>'+e[0]+'</h1><p>Баллы, время и критерии собраны в одном компактном блоке.</p></div><div class="examCard">'+e[1]+'<a class="official" href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Официальные проекты ФИПИ 2027 ↗</a></div>';if(innerWidth<801)document.getElementById('side').classList.remove('open');scrollTo({top:0,behavior:'smooth'})}
 document.getElementById('mobileBtn').onclick=()=>document.getElementById('side').classList.toggle('open');renderButtons();renderWeek(ACTIVE_WEEK);
 </script>
-<!-- build:20261208topics -->
+<!-- build:20261214desk5 -->
 
 <script id="arinaRussiaScript">
 (function(){
@@ -2898,7 +2904,7 @@ window.moveRussiaVocab=function(d){vocabIndex=(vocabIndex+d+RUSSIA_VOCAB.length)
 window.speakRussiaWord=function(){speakUK(RUSSIA_VOCAB[vocabIndex][0],.82)}
 let readPart=0;const readAnswers={};
 function readingHTML(){const r=READINGS[readingIndex],a=readAnswers[readingIndex]||(readAnswers[readingIndex]=r.parts.map(()=>0)),x=r.parts[readPart],cur=a[readPart],filled=a.filter(Boolean).length;
- return '<section class="russiaPage active"><div class="rdBar"><b>READING 10 · '+r.title.replace(/^Text \d+ · /,'')+'</b><div class="readingPager">'+READINGS.map((q,i)=>'<button class="'+(i===readingIndex?'active':'')+'" onclick="setRussiaReading('+i+')">TEXT '+(i+1)+'</button>').join('')+'</div></div>'+
+ return '<section class="russiaPage active"><div class="rdBar"><b>READING 10 · '+r.title.replace(/^Text \d+ · /,'')+'</b><div class="readingPager">'+READINGS.map((q,i)=>'<button class="'+(i===readingIndex?'active':'')+'" onclick="setRussiaReading('+i+')">TEXT '+(i+1)+(window.arinaConfirmedIds?.has('russia-reading10-'+(i+1))?' ✓ Сдано':'')+'</button>').join('')+'</div></div>'+
  '<div class="rdShell"><div class="rdLeft"><div class="rdLetters">'+r.parts.map((p,i)=>'<button type="button" class="'+(i===readPart?'cur ':'')+(a[i]?'done':'')+'" onclick="setRussiaPart('+i+')">'+p[0]+(a[i]?' · '+a[i]:'')+'</button>').join('')+'</div><p class="rdText"><b>'+x[0]+'.</b> '+x[1]+'</p><div class="rdPick"><span>'+(cur?'Выбран заголовок <b>'+cur+'. '+r.heads[cur-1]+'</b>':'Выбери заголовок для текста '+x[0]+' в списке справа.')+'</span><button type="button" class="russiaAction" onclick="setRussiaPart('+((readPart+1)%r.parts.length)+')">Следующий текст →</button></div></div>'+
  '<div class="rdRight"><div class="rdHint">Заголовки · один лишний · выбери для текста '+x[0]+'</div>'+r.heads.map((h,n)=>{const used=r.parts.filter((p,i)=>a[i]===n+1).map(p=>p[0]).join(', ');return '<button type="button" class="rdHead'+(cur===n+1?' cur':'')+(used?' used':'')+'" onclick="setRussiaAnswer('+(n+1)+')"><b>'+(n+1)+'.</b> '+h+(used?'<i>'+used+'</i>':'')+'</button>'}).join('')+'<button class="russiaAction rdCheck" type="button" onclick="checkRussiaReading()">CHECK · '+filled+' / '+r.parts.length+'</button><div class="readingResult" id="readingResult"></div></div></div></section>'}
 window.setRussiaPart=function(i){readPart=i;renderRussiaTab('reading')}
@@ -2938,7 +2944,7 @@ window.speakUK=function(text,rate){if(!('speechSynthesis' in window))return;wind
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('arinaRussiaPanel')?.classList.contains('open'))closeArinaRussia()});
 })();
 </script>
-<script src="family/panel.js?v=13"></script><script src="pc/hub.js?v=20261201master"></script><script id="arinaHw20261025">
+<script src="family/panel.js?v=14"></script><script src="pc/hub.js?v=20261201master"></script><script id="arinaHw20261025">
 /* 25.10 · Неделя 4 · урок 1 (учительский сайт): на уроке не успели №5, 7, 8, 9, 10 — уходят в домашку; №1, 2, 3, 4, 6 сделаны на уроке. Материалы — Открытый банк ФИПИ (как в уроке). */
 (function(){
  W3_TASKS['w4l1-hw-fix']={label:W4L,title:'Найди ошибку · Passive · 12',sub:'12 предложений ФИПИ · верно или ошибка · Kahoot',type:'mc',kahoot:true,intro:'',items:[["The city <u class=\"fxF\">was found</u> around the 8th century BC and became famous because of its high-quality pottery.", ["Верно", "Ошибка"], 1, "Правильно: <b>was founded</b>. FOUND = основать → founded; was found = «нашли».", "Passive · найди ошибку"], ["Much of Iceland <u class=\"fxF\">is covered</u> in lava as eruptions happen about every four years.", ["Верно", "Ошибка"], 0, "Верно: Исландию покрывает лава — с ней делают, это факт сейчас.", "Passive · найди ошибку"], ["They are also able to produce a lot of sounds, which <u class=\"fxF\">is used</u> by them to express a huge variety of feelings and emotions.", ["Верно", "Ошибка"], 1, "Правильно: <b>are used</b>. Which = sounds — их много → are.", "Passive · найди ошибку"], ["These creatures <u class=\"fxF\">are given</u> human qualities as they can talk, think and act like humans.", ["Верно", "Ошибка"], 0, "Верно: персонажам дают качества; creatures — много → are given.", "Passive · найди ошибку"], ["His ship <u class=\"fxF\">was call</u> The Neva.", ["Верно", "Ошибка"], 1, "Правильно: <b>was called</b>. После was нужна V3: call → called.", "Passive · найди ошибку"], ["On this day the first Africans kidnapped by the Portuguese arrived in the British colony of Virginia and <u class=\"fxF\">were bought</u> by English colonists.", ["Верно", "Ошибка"], 0, "Верно: by English colonists → Passive; прошлое, много → were; buy – bought – bought.", "Passive · найди ошибку"], ["The first enslaved Africans to arrive there disembarked at Point Comfort, in what <u class=\"fxF\">is knowed</u> today as Hampton Roads.", ["Верно", "Ошибка"], 1, "Правильно: <b>is known</b>. know – knew – known.", "Passive · найди ошибку"], ["People <u class=\"fxF\">have been used</u> henna for centuries.", ["Верно", "Ошибка"], 1, "Правильно: <b>have used</b>. Люди используют хну сами → Active.", "Passive · найди ошибку"], ["Maria <u class=\"fxF\">was educated</u> in Greece.", ["Верно", "Ошибка"], 0, "Верно: её учили — с ней делали, в прошлом.", "Passive · найди ошибку"], ["There <u class=\"fxF\">were found</u> some tools that were approximately 800,000 years old and could belong to Neanderthals.", ["Верно", "Ошибка"], 0, "Верно: инструменты нашли; tools — много, прошлое → were found.", "Passive · найди ошибку"], ["They <u class=\"fxF\">are allowed</u> to take whatever they could carry themselves.", ["Верно", "Ошибка"], 1, "Правильно: <b>were allowed</b>. Could → это прошлое, значит were.", "Passive · найди ошибку"], ["Thousands of tourists <u class=\"fxF\">have tried</u> this exciting route so far.", ["Верно", "Ошибка"], 0, "Верно: туристы пробуют сами → Active; so far → have tried.", "Passive · найди ошибку"]]};
@@ -2978,7 +2984,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementBy
 })();
 </script>
 <script src="hw-20261102.js?v=20261114b"></script><script src="hw-20261108.js?v=20261205-compact"></script><script src="hw-20261109.js?v=20261114c"></script><script src="hw-20261112.js?v=20261112a"></script><script src="hw-20261114.js?v=20261114a"></script><script src="hw-20261116.js?v=20261116a"></script><script src="hw-20261116b.js?v=20261116a"></script><script src="hw-20261118.js?v=20261118a"></script><script src="hw-20261118b.js?v=20261118a"></script><script src="hw-20261122.js?v=20261122"></script><script src="hw-20261123-readings.js?v=20261124a"></script>
-<script src="hw-20261125-essay.js?v=20261126b"></script><link rel="stylesheet" href="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.css?v=20261201master"><script src="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.js?v=66e8bc0"></script><script src="hw-20261126-test.js?v=1"></script><script src="hw-20261203.js?v=questions2"></script><script src="hw-education.js?v=1"></script><script src="hw-statgrad-20261205.js?v=1"></script><script src="hw-list.js?v=1214manual"></script><script src="hw-board.js?v=desk4"></script>
+<script src="hw-20261125-essay.js?v=20261126b"></script><link rel="stylesheet" href="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.css?v=20261201master"><script src="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.js?v=66e8bc0"></script><script src="hw-20261126-test.js?v=1"></script><script src="hw-20261203.js?v=questions2"></script><script src="hw-education.js?v=1"></script><script src="hw-statgrad-20261205.js?v=1"></script><script src="hw-list.js?v=1214report"></script><script src="hw-board.js?v=desk5"></script>
 <script id="arinaTrainersTab">
 /* Вкладка «Тренажёры»: все тренажёры в одном месте */
 function openTrainersTab(){
@@ -3185,7 +3191,7 @@ body.evHomeOn .evHome{display:block}
  const side=document.getElementById('side');
  const item=(k,i,t)=>'<button type="button" class="evItem evKeep" data-k="'+k+'" onclick="evGo(\''+k+'\')">'+ic(i)+t+(k==='hw'?'<em id="evLeft" style="display:none"></em>':'')+'</button>'+(['lessons','topics','trainers'].includes(k)?'<div class="evGroup evKeep" id="evG-'+k+'"></div>':'');
  const keep=document.createElement('div');
- keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('hw','task','Домашка')+item('lessons','book','Уроки')+item('home','trend','Прогресс')+'<button type="button" class="evItem evKeep evStatGrad" data-statgrad><span>СтатГрад<small>Выполнено</small></span></button>'+item('topics','topic','Темы')+item('trainers','train','Материалы')+'<a class="evItem evKeep" href="./pamyatki-lexis.html?v=3" target="_blank" rel="noopener" style="text-decoration:none">'+ic('book')+'Памятки</a>';
+ keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('hw','task','Homework')+item('lessons','book','Уроки')+item('home','trend','Прогресс')+'<button type="button" class="evItem evKeep evStatGrad" data-statgrad><span>СтатГрад<small>Выполнено</small></span></button>'+item('topics','topic','Темы')+item('trainers','train','Материалы')+'<a class="evItem evKeep" href="./pamyatki-lexis.html?v=3" target="_blank" rel="noopener" style="text-decoration:none">'+ic('book')+'Памятки</a>';
  const nodes=[...keep.children];
  function classify(el){if(el.classList.contains('sidehead'))return 'skip';if(el.classList.contains('navTopBtn'))return 'drop';if(el.id==='weekBtns')return 'lessons';if(el.classList.contains('arinaTopicButtons'))return 'topics';return 'trainers'}
  const old=[...side.children];nodes.forEach(n=>side.appendChild(n));
@@ -3201,7 +3207,7 @@ body.evHomeOn .evHome{display:block}
  });
  side.querySelector('[data-statgrad]').onclick=()=>openW3Task('hw-statgrad-20261205');
  document.body.insertAdjacentHTML('beforeend','<div class="evUser"><span class="evAva">A</span><span><b>Arina</b><small>EGE 2027</small></span></div>'+
-  '<nav class="evTabs" id="evTabs"><button data-k="home" onclick="evGo(\'home\')">'+ic('home')+'Прогресс</button><button data-k="lessons" onclick="evGo(\'lessons\')">'+ic('book')+'Уроки</button><button data-k="hw" onclick="evGo(\'hw\')">'+ic('task')+'Домашка</button><button data-k="topics" onclick="evGo(\'topics\')">'+ic('topic')+'Темы</button><button data-k="trainers" onclick="evGo(\'trainers\')">'+ic('train')+'Материалы</button></nav>');
+  '<nav class="evTabs" id="evTabs"><button data-k="home" onclick="evGo(\'home\')">'+ic('home')+'Прогресс</button><button data-k="lessons" onclick="evGo(\'lessons\')">'+ic('book')+'Уроки</button><button data-k="hw" onclick="evGo(\'hw\')">'+ic('task')+'Homework</button><button data-k="topics" onclick="evGo(\'topics\')">'+ic('topic')+'Темы</button><button data-k="trainers" onclick="evGo(\'trainers\')">'+ic('train')+'Материалы</button></nav>');
  window.addEventListener('load',sweep);setTimeout(sweep,1500);
 
  function setOn(k){document.querySelectorAll('.evItem,#evTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
@@ -3214,6 +3220,7 @@ body.evHomeOn .evHome{display:block}
   }
   if(k==='home'){evHome();return}
   if(k==='hw'&&window.showArinaDesk){window.showArinaDesk();return}
+  if(k==='lessons'&&window.showArinaLessons){openG('none',true);setOn(k);showArinaLessons();return}
   if(k==='lessons'){openG('lessons',true);renderWeek(typeof currentWeek!=='undefined'?currentWeek:ACTIVE_WEEK);setOn('lessons');return}
   if(k==='hw'){
    if(typeof window.openHwBoard==='function')window.openHwBoard();else openNavigator();
@@ -3482,9 +3489,9 @@ body.evHomeOn .main>p{margin:4px 0 0!important;font-size:13px}
 @media(min-width:1000px){#evHome .evStats{grid-template-columns:repeat(4,minmax(0,1fr))}.hwb .navPane.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 7px}.hwb .navLesson{grid-column:1/-1;margin:0 0 2px}.hwb .navRow span{white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:800px){body.evHomeOn .main{padding:48px 8px 65px!important}#evHome .evHeroTxt{max-width:100%;padding:8px 12px}#evHome .evHeroPic{display:none}#evHome .arinaUpcoming .evDead{flex-basis:100%}}
 </style>
-<script src="hw-20261209-revision.js?v=2"></script>
-<link rel="stylesheet" href="hw-1214.css?v=desk4">
+<script src="hw-20261209-revision.js?v=3"></script>
+<link rel="stylesheet" href="hw-1214.css?v=desk5">
 <script src="hw-1214-data.js?v=1"></script>
-<script src="hw-1214.js?v=desk4"></script>
-<script src="homework-desk.js?v=desk4"></script>
+<script src="hw-1214.js?v=desk5"></script>
+<script src="homework-desk.js?v=desk5"></script>
 </body></html>

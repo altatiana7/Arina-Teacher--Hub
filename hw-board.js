@@ -35,13 +35,16 @@ window.openPastHomework=function(requested){
  document.querySelectorAll('.evGroup.open').forEach(g=>g.classList.remove('open'));
  if(!document.body.classList.contains('deskOn'))evGo('hw');
  const options=past.map(b=>'<option value="'+b.given+'" '+(b===selected?'selected':'')+'>'+C.ru(b.due)+' · '+(b.left.length?'осталось '+b.left.length:'сдано')+'</option>').join('');
+ const pending=past.filter(b=>b!==selected&&b.left.length);
+ const jump=pending.map(b=>'<button type="button" data-missing="'+b.given+'">К '+C.ru(b.due)+' · осталось '+b.left.length+'</button>').join('');
  const rows=selected.left.concat(selected.must.filter(t=>done(t.id)),selected.tasks.filter(t=>t.kind==='open'));
- openFullScreen('','<section id="navRoot" class="arPastView"><h1>Прошлая домашка</h1>'+
+ openFullScreen('','<section id="navRoot" class="arPastView"><h1>Прошлые задания</h1>'+
   '<div class="arPastControls"><label for="arPastDate">К уроку</label><select id="arPastDate">'+options+'</select><span>Сдано '+selected.doneN+' из '+selected.must.length+'</span></div>'+
   '<div class="arPastRows">'+rows.map((t,i)=>rowHTML(t,i+1)).join('')+'</div>'+
-  '<footer><button type="button" onclick="openHwOlder()">Задания по неделям</button><a href="./ege37-homework-2026-10-31/">Архив за 31 октября</a></footer></section>');
+  '<footer>'+jump+'<button type="button" onclick="openW3Task(\'w4l2-r11\')">Reading 11 · Урок 2'+(done('w4l2-r11')?' ✓ сдано':'')+'</button><button type="button" onclick="openHwOlder()">Задания по неделям</button><a href="./ege37-homework-2026-10-31/">31 октября · 3 письма ✓ сдано</a></footer></section>');
  const panel=document.getElementById('fullScreenPanel'),back=panel.querySelector('.fullScreenBack');
- panel.scrollTop=0;back.textContent='← К домашке';back.onclick=()=>evGo('hw');
+ panel.scrollTop=0;back.textContent='← К заданиям';back.onclick=()=>evGo('hw');
+ panel.querySelectorAll('[data-missing]').forEach(el=>el.onclick=()=>openPastHomework(el.dataset.missing));
  panel.querySelector('#arPastDate').onchange=e=>{openPastHomework(e.target.value);document.getElementById('arPastDate').focus()};
  try{PL=null}catch(e){}
 };
@@ -58,7 +61,7 @@ window.openHwBoard=function(requested){
  tabs+='<button type="button" class="navTab'+(old.length?' left':'')+'" onclick="openHwOlder()"><b>Раньше · октябрь</b><small>'+(old.length?'не сдано '+old.length:'всё сдано')+'</small></button>';
  openFullScreen('','<div class="nav navTight hwb" id="navRoot"><div class="navTop"><h1>Homework</h1><div class="hwbNow">'+todayLine()+'</div></div><div class="navTabs">'+tabs+'</div>'+panes+'</div>');
  const back=document.querySelector('#fullScreenPanel .fullScreenBack');
- if(back&&document.body.classList.contains('deskOn')){back.textContent='← К домашке';back.onclick=()=>evGo('hw')}
+ if(back&&document.body.classList.contains('deskOn')){back.textContent='← К заданиям';back.onclick=()=>evGo('hw')}
  try{PL=null}catch(e){}
 };
 window.openHwOlder=function(){if(oldNavigator)oldNavigator()};
