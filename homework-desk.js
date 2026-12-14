@@ -106,6 +106,7 @@ function paint(){
  '<h1>Домашняя работа</h1><div class="arProgress"><progress value="'+count+'" max="'+ids.length+'"></progress><span>Сдано <b>'+count+' из '+ids.length+'</b></span></div></header>'+
  latest.map(x=>'<button class="arFresh" data-date="'+x.given+'">К уроку '+month(x.due)+' · осталось '+x.left.length+icon('right')+'</button>').join('')+
  '<div class="arSets">'+card(ids.filter(id=>data[id].rows),true)+card(ids.filter(id=>data[id].choices),false)+'</div>'+
+ '<section class="arExtraHomework" aria-label="Дополнительные задания"><b>Дополнительные задания</b>'+b.tasks.filter(t=>!data[t.id]).map(t=>'<button type="button" data-variant="'+w3Esc(t.id)+'">'+w3Esc(t.title)+(complete(t.id)?' ✓ Сдано':'')+'</button>').join('')+'</section>'+
  '<div class="arHelp"><span>'+icon('mail')+'Отправляй каждый вариант учителю отдельно.</span><span class="arLegend"><i></i>Черновик '+icon('check')+'Сдано</span></div>'+
  '<div class="arBottom"><button class="arMobilePast" data-archive>'+icon('archive')+'Прошлые задания'+(prior.length&&!prior[0].left.length?'<em>✓ Сдано</em>':'')+icon('chev')+'</button>'+
  '<details class="arGuide" '+(help?'open':'')+'><summary>'+icon('mail')+'Как сдать работу'+icon('chev')+'</summary><ol><li>Открой любой вариант и заполни все семь пропусков.</li><li>Нажми «Отправить учителю». Дождись галочки у номера варианта.</li><li>После отправки изменить ответы нельзя. Работу проверит учитель.</li></ol></details></div>';

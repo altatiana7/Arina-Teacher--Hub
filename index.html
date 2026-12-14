@@ -1705,7 +1705,7 @@ function renderW3OralCard(){
 }
 function w3OralWord(d){const n=W3_ORAL[w3Oral.i].words.length;w3Oral.w=(w3Oral.w+d+n)%n;renderW3OralCard()}
 /* always show the newest published version: compare the build mark with the server copy and reload once */
-const ARINA_BUILD='20261214desk5';
+const ARINA_BUILD='20261214desk6';
 window.addEventListener('load',()=>{if(!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/<!-- build:(\w+) -->/);if(m&&m[1]!==ARINA_BUILD&&sessionStorage.getItem('arinaReloaded')!==m[1]){sessionStorage.setItem('arinaReloaded',m[1]);const next=new URL(location.href);next.searchParams.set('v',m[1]);location.replace(next.href)}}).catch(()=>{})});
 window.addEventListener('online',arinaFlushPending);
 window.addEventListener('load',()=>setTimeout(arinaFlushPending,1500));
@@ -2764,7 +2764,7 @@ const EX={grammar1924:['19–24 · Грамматика','<div class="examCard">
 function renderExam(id){closeLesson();closeFullScreen();if(id==='grammar1924'||id==='wordformation'){exam26Mode=id==='grammar1924'?'grammar':'wf';exam26Index=0;renderExam26View();return}['weekView','examView','trainerView'].forEach(x=>document.getElementById(x).style.display='');document.body.classList.remove('fullWeek');document.getElementById('weekView').classList.remove('on');document.getElementById('trainerView').classList.remove('on');document.getElementById('examView').classList.add('on');document.querySelectorAll('.wbtn').forEach(b=>b.classList.remove('active'));const e=EX[id];document.getElementById('examView').innerHTML='<div class="hero"><div class="eyebrow">Структура ЕГЭ · английский язык</div><h1>'+e[0]+'</h1><p>Баллы, время и критерии собраны в одном компактном блоке.</p></div><div class="examCard">'+e[1]+'<a class="official" href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Официальные проекты ФИПИ 2027 ↗</a></div>';if(innerWidth<801)document.getElementById('side').classList.remove('open');scrollTo({top:0,behavior:'smooth'})}
 document.getElementById('mobileBtn').onclick=()=>document.getElementById('side').classList.toggle('open');renderButtons();renderWeek(ACTIVE_WEEK);
 </script>
-<!-- build:20261214desk5 -->
+<!-- build:20261214desk6 -->
 
 <script id="arinaRussiaScript">
 (function(){
@@ -3490,8 +3490,8 @@ body.evHomeOn .main>p{margin:4px 0 0!important;font-size:13px}
 @media(max-width:800px){body.evHomeOn .main{padding:48px 8px 65px!important}#evHome .evHeroTxt{max-width:100%;padding:8px 12px}#evHome .evHeroPic{display:none}#evHome .arinaUpcoming .evDead{flex-basis:100%}}
 </style>
 <script src="hw-20261209-revision.js?v=3"></script>
-<link rel="stylesheet" href="hw-1214.css?v=desk5">
+<link rel="stylesheet" href="hw-1214.css?v=desk6">
 <script src="hw-1214-data.js?v=1"></script>
 <script src="hw-1214.js?v=desk5"></script>
-<script src="homework-desk.js?v=desk5"></script>
+<script src="homework-desk.js?v=desk6"></script>
 </body></html>

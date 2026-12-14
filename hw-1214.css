@@ -284,3 +284,6 @@ body.deskOn #arDesk{max-width:920px;gap:14px}
  #fullScreenPanel .arCourse [data-lesson] small{grid-column:2;grid-row:1}
  #fullScreenPanel .arCourse .ic{display:none}
 }
+
+#arDesk .arExtraHomework{display:grid;gap:6px;padding:10px 14px;min-height:44px;align-content:center;border:1px dashed #bdcfc5;border-radius:12px;color:#496557;font-size:15px}
+#arDesk .arExtraHomework button{min-height:44px;text-align:left;background:white;border:1px solid #cbded3;border-radius:8px;padding:8px 12px}
