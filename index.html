@@ -1505,14 +1505,15 @@ function openOverviewEduCards(){
 }
 function openW3Task(id){
  if(id==='hw-education-cards'){openOverviewEduCards();return}
+ const pastDate=document.querySelector('#arPastDate')?.value;
  const fromNav=!!document.getElementById('navRoot')&&document.getElementById('fullScreenPanel').style.display!=='none';
  const t=taskDef(id),st=w3Get(id);
- PL={id:id,t:t,pos:0,a:st.done?st.done.answers:Object.assign({},st.draft||{}),mode:st.done?'result':t.type==='speak'?'speak':'solve',onlyWrong:false,fromNav:fromNav};
+ PL={id:id,t:t,pos:0,a:st.done?st.done.answers:Object.assign({},st.draft||{}),mode:st.done?'result':t.type==='speak'?'speak':'solve',onlyWrong:false,fromNav:fromNav,pastDate:fromNav?pastDate:null};
  if(PL.mode==='solve'){const n=plSteps(t);let first=0;while(first<n-1&&plStepDone(t,PL.a,first))first++;PL.pos=first}
  if(typeof w3StopSpeak==='function')w3StopSpeak();w3Speak={i:0,timer:null,left:40,flip:false};
  if(t.timer&&PL.mode==='solve')plTimerStart(t.timer);
  openFullScreen('','<div class="pl" id="plRoot"></div>',plRender);
- const fb=document.querySelector('#fullScreenPanel .fullScreenBack');if(fb){fb.textContent=fromNav?'← К навигатору':'← К уроку';if(fromNav)fb.onclick=()=>{w3StopSpeak();openNavigator()}}
+ const fb=document.querySelector('#fullScreenPanel .fullScreenBack');if(fb){fb.textContent=fromNav?'← К навигатору':'← К уроку';if(fromNav){if(pastDate)fb.textContent='← К прошлым заданиям';fb.onclick=()=>{w3StopSpeak();pastDate?openPastHomework(pastDate):openNavigator()}}}
 }
 function plSave(){if(!PL||w3Get(PL.id).done)return;const st=w3Get(PL.id);st.draft=PL.a;w3Set(PL.id,st)}
 function plHead(right){const t=PL.t;return '<div class="plTop"><div><div class="eyebrow">'+(t.label||'Week 3 · Lesson 1').replace('Week','Неделя').replace('Lesson','Урок')+'</div><h1>'+t.title+'</h1></div><div class="plCount">'+right+(typeof plTimerHTML==='function'?plTimerHTML():'')+'</div></div>'}
@@ -1648,7 +1649,7 @@ function plResultHTML(){
   list=(auto&&wrong?'<div class="plFilter"><button type="button" class="'+(PL.onlyWrong?'':'on')+'" onclick="PL.onlyWrong=false;plRender()">Все задания · '+r.total+'</button><button type="button" class="'+(PL.onlyWrong?'on':'')+'" onclick="PL.onlyWrong=true;plRender()">Только ошибки · '+wrong+'</button></div>':'')+
   r.details.map((x,i)=>(PL.onlyWrong&&x.is_correct)?'':'<div class="plRow '+(auto?(x.is_correct?'ok':'bad'):'')+'"><i>'+(i+1)+'</i><div><p>'+w3Esc(x.question)+'</p>'+(auto?'<div class="plAns"><span class="'+(x.is_correct?'ok':'bad')+'">'+(w3Esc(x.chosen)||'—')+'</span>'+(x.is_correct?'':'<span class="right">верно: '+w3Esc(x.correct)+'</span>')+'</div>':t.type==='write'?'<div class="plAns"><span>'+w3Esc(x.chosen)+'</span></div>':'')+(r.why[i]?'<small>'+r.why[i]+'</small>':'')+'</div></div>').join('');
  }else list='<p class="plIntro">Этот тест был отправлен раньше — подробные ответы хранятся у учителя.</p>';
- return plHead('готово')+'<div class="plResult">'+big+send+'</div>'+list+'<div class="plNav"><button type="button" class="plBtn plMain" onclick="'+(PL.fromNav?'openNavigator()':'closeFullScreen()')+'">'+(PL.fromNav?'← К навигатору':'← Вернуться к уроку')+'</button><button class="w3Reset" type="button" onclick="w3TeacherReset(\''+id+'\')">Teacher reset</button></div>';
+ return plHead('готово')+'<div class="plResult">'+big+send+'</div>'+list+'<div class="plNav"><button type="button" class="plBtn plMain" onclick="'+(PL.pastDate?'openPastHomework(PL.pastDate)':PL.fromNav?'openNavigator()':'closeFullScreen()')+'">'+(PL.fromNav?'← К навигатору':'← Вернуться к уроку')+'</button><button class="w3Reset" type="button" onclick="w3TeacherReset(\''+id+'\')">Teacher reset</button></div>';
 }
 function w3TeacherReset(id){
  const code=prompt('Teacher code');if(code!==W3_TEACHER_CODE)return;
@@ -2977,7 +2978,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementBy
 })();
 </script>
 <script src="hw-20261102.js?v=20261114b"></script><script src="hw-20261108.js?v=20261205-compact"></script><script src="hw-20261109.js?v=20261114c"></script><script src="hw-20261112.js?v=20261112a"></script><script src="hw-20261114.js?v=20261114a"></script><script src="hw-20261116.js?v=20261116a"></script><script src="hw-20261116b.js?v=20261116a"></script><script src="hw-20261118.js?v=20261118a"></script><script src="hw-20261118b.js?v=20261118a"></script><script src="hw-20261122.js?v=20261122"></script><script src="hw-20261123-readings.js?v=20261124a"></script>
-<script src="hw-20261125-essay.js?v=20261126b"></script><link rel="stylesheet" href="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.css?v=20261201master"><script src="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.js?v=66e8bc0"></script><script src="hw-20261126-test.js?v=1"></script><script src="hw-20261203.js?v=questions2"></script><script src="hw-education.js?v=1"></script><script src="hw-statgrad-20261205.js?v=1"></script><script src="hw-list.js?v=1214manual"></script><script src="hw-board.js?v=desk3"></script>
+<script src="hw-20261125-essay.js?v=20261126b"></script><link rel="stylesheet" href="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.css?v=20261201master"><script src="https://altatiana7.github.io/EGE-train-for-teacher/ege-written-exam-ui/exam.js?v=66e8bc0"></script><script src="hw-20261126-test.js?v=1"></script><script src="hw-20261203.js?v=questions2"></script><script src="hw-education.js?v=1"></script><script src="hw-statgrad-20261205.js?v=1"></script><script src="hw-list.js?v=1214manual"></script><script src="hw-board.js?v=desk4"></script>
 <script id="arinaTrainersTab">
 /* Вкладка «Тренажёры»: все тренажёры в одном месте */
 function openTrainersTab(){
@@ -3184,7 +3185,7 @@ body.evHomeOn .evHome{display:block}
  const side=document.getElementById('side');
  const item=(k,i,t)=>'<button type="button" class="evItem evKeep" data-k="'+k+'" onclick="evGo(\''+k+'\')">'+ic(i)+t+(k==='hw'?'<em id="evLeft" style="display:none"></em>':'')+'</button>'+(['lessons','topics','trainers'].includes(k)?'<div class="evGroup evKeep" id="evG-'+k+'"></div>':'');
  const keep=document.createElement('div');
- keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('hw','task','Домашка')+item('lessons','book','Уроки')+item('home','trend','Прогресс')+'<button type="button" class="evItem evKeep evStatGrad" data-statgrad><span>СтатГрад<small>Выполнено</small></span></button>'+item('topics','topic','Темы')+item('trainers','train','Тренажёры')+'<a class="evItem evKeep" href="./pamyatki-lexis.html?v=3" target="_blank" rel="noopener" style="text-decoration:none">'+ic('book')+'Памятки</a>';
+ keep.innerHTML='<div class="evBrand evKeep">'+cube+'Arina</div>'+item('hw','task','Домашка')+item('lessons','book','Уроки')+item('home','trend','Прогресс')+'<button type="button" class="evItem evKeep evStatGrad" data-statgrad><span>СтатГрад<small>Выполнено</small></span></button>'+item('topics','topic','Темы')+item('trainers','train','Материалы')+'<a class="evItem evKeep" href="./pamyatki-lexis.html?v=3" target="_blank" rel="noopener" style="text-decoration:none">'+ic('book')+'Памятки</a>';
  const nodes=[...keep.children];
  function classify(el){if(el.classList.contains('sidehead'))return 'skip';if(el.classList.contains('navTopBtn'))return 'drop';if(el.id==='weekBtns')return 'lessons';if(el.classList.contains('arinaTopicButtons'))return 'topics';return 'trainers'}
  const old=[...side.children];nodes.forEach(n=>side.appendChild(n));
@@ -3200,7 +3201,7 @@ body.evHomeOn .evHome{display:block}
  });
  side.querySelector('[data-statgrad]').onclick=()=>openW3Task('hw-statgrad-20261205');
  document.body.insertAdjacentHTML('beforeend','<div class="evUser"><span class="evAva">A</span><span><b>Arina</b><small>EGE 2027</small></span></div>'+
-  '<nav class="evTabs" id="evTabs"><button data-k="home" onclick="evGo(\'home\')">'+ic('home')+'Прогресс</button><button data-k="lessons" onclick="evGo(\'lessons\')">'+ic('book')+'Уроки</button><button data-k="hw" onclick="evGo(\'hw\')">'+ic('task')+'Домашка</button><button data-k="topics" onclick="evGo(\'topics\')">'+ic('topic')+'Темы</button><button data-k="trainers" onclick="evGo(\'trainers\')">'+ic('train')+'Тренажёры</button></nav>');
+  '<nav class="evTabs" id="evTabs"><button data-k="home" onclick="evGo(\'home\')">'+ic('home')+'Прогресс</button><button data-k="lessons" onclick="evGo(\'lessons\')">'+ic('book')+'Уроки</button><button data-k="hw" onclick="evGo(\'hw\')">'+ic('task')+'Домашка</button><button data-k="topics" onclick="evGo(\'topics\')">'+ic('topic')+'Темы</button><button data-k="trainers" onclick="evGo(\'trainers\')">'+ic('train')+'Материалы</button></nav>');
  window.addEventListener('load',sweep);setTimeout(sweep,1500);
 
  function setOn(k){document.querySelectorAll('.evItem,#evTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
@@ -3220,7 +3221,13 @@ body.evHomeOn .evHome{display:block}
    if(panel&&!panel.querySelector('[data-hw-archive]'))panel.insertAdjacentHTML('beforeend','<a class="evHwArchive" data-hw-archive href="./ege37-homework-2026-10-31/">Архив · 31 октября</a>');
    setOn('hw');if(innerWidth<801)side.classList.remove('open');return
   }
-  if(k==='trainers'&&innerWidth<801){openTrainersTab();setOn('trainers');return}
+  if(k==='trainers'){
+   openG(k,innerWidth<801);
+   if(innerWidth<801)side.classList.add('open');
+   const group=document.getElementById('evG-trainers');
+   if(group.classList.contains('open'))group.scrollIntoView({block:'nearest'});
+   return
+  }
   openG(k);setOn(k);if(innerWidth<801)side.classList.add('open');
  };
 
@@ -3257,7 +3264,7 @@ body.evHomeOn .evHome{display:block}
   html+='<div class="evTwo" style="grid-template-columns:1fr"><div class="evBox"><div class="evSecHead"><h2 style="--c:var(--ev-blue)">Recent Lessons</h2></div>'+rec.map(course).join('')+'<button class="evMore" onclick="evGo(\'lessons\')">View all lessons</button></div></div>';
   return html;
  }
- function paint(){const ids=arinaAssigned().filter(id=>taskDef(id)),n=window.hwbCount?hwbCount().left:ids.filter(id=>!w3Get(id).done).length;const e=document.getElementById('evLeft');if(e){e.textContent=n;e.style.display=n?'':'none'}const b=document.getElementById('evBell');if(b)b.classList.toggle('has',n>0);if(document.body.classList.contains('deskOn'))window.paintArinaDesk?.();else if(document.body.classList.contains('evHomeOn'))home.innerHTML=homeHTML()}
+ function paint(){const ids=arinaAssigned().filter(id=>taskDef(id)),n=window.hwbCount?hwbCount().left:ids.filter(id=>!w3Get(id).done).length;const e=document.getElementById('evLeft');if(e){e.textContent=n;e.style.display=n?'':'none'}const b=document.getElementById('evBell');if(b)b.classList.toggle('has',n>0);window.paintArinaDesk?.();if(!document.body.classList.contains('deskOn')&&document.body.classList.contains('evHomeOn'))home.innerHTML=homeHTML()}
  window.evHome=function(){document.body.classList.remove('deskOn');document.body.classList.add('evHomeOn');home.innerHTML=homeHTML();setOn('home');openG('none',true);if(innerWidth<801)side.classList.remove('open');scrollTo(0,0)};
  ['renderWeek','renderExam','renderTrainer','renderExam26View'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;const wr=function(){document.body.classList.remove('evHomeOn','deskOn');if(n==='renderWeek')setOn('lessons');return f.apply(this,arguments)};window[n]=wr;try{eval(n+'=wr')}catch(e){}});
  const rf=window.w3Refresh;if(typeof rf==='function'){const wr=function(){rf.apply(this,arguments);try{paint()}catch(e){}};window.w3Refresh=wr;try{w3Refresh=wr}catch(e){}}
@@ -3476,8 +3483,8 @@ body.evHomeOn .main>p{margin:4px 0 0!important;font-size:13px}
 @media(max-width:800px){body.evHomeOn .main{padding:48px 8px 65px!important}#evHome .evHeroTxt{max-width:100%;padding:8px 12px}#evHome .evHeroPic{display:none}#evHome .arinaUpcoming .evDead{flex-basis:100%}}
 </style>
 <script src="hw-20261209-revision.js?v=2"></script>
-<link rel="stylesheet" href="hw-1214.css?v=desk3">
+<link rel="stylesheet" href="hw-1214.css?v=desk4">
 <script src="hw-1214-data.js?v=1"></script>
-<script src="hw-1214.js?v=desk3"></script>
-<script src="homework-desk.js?v=desk3"></script>
+<script src="hw-1214.js?v=desk4"></script>
+<script src="homework-desk.js?v=desk4"></script>
 </body></html>

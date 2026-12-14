@@ -183,3 +183,85 @@ body.evHomeOn .main>p:has(a[href*="diagnostic-listening"]){display:none}
 .arGuide ol{margin:0;padding:0 18px 12px 38px;color:#425951;font-size:16px}
 .arGuide li{margin:0 0 6px}
 @media(max-width:800px){.arBottom details{scroll-margin-bottom:80px}.arBottom{gap:6px}#arDesk .arBottom summary{min-height:44px}.arSet{padding-block:10px}}
+/* Compact cards and permanent access to previous work. */
+body.deskOn #arDesk{max-width:920px;gap:14px}
+#arDesk .arIntro{min-height:110px;padding:12px 24px;gap:6px}
+#arDesk h1{font-size:30px}
+#arDesk .arSet{padding:14px 16px;gap:12px;border-radius:15px}
+#arDesk .arBadge{width:39px;height:39px;border-radius:11px}
+#arDesk .arBadge svg{width:22px;height:22px}
+#arDesk .arHead{gap:10px}
+#arDesk h2{font-size:23px}
+#arDesk .arHead p{font-size:15px;margin-top:1px}
+#arDesk .arNums{gap:7px}
+#arDesk .arCell{font-size:19px;min-height:44px;border-radius:9px}
+#arDesk .arStart,#arDesk .arSent{min-height:44px;font-size:17px}
+#arDesk .arBottom{display:block}
+#arDesk .arGuide summary{font-size:16px;min-height:44px}
+#arDesk .arMobilePast{display:none}
+#side .arHistory.evItem{position:relative;color:#184e3d;background:#eef6f1;border:1px solid #d2e6d9;padding:8px;gap:7px;font-size:14px;min-height:50px}
+#side .arHistory.evItem:hover{background:#e2f1e7}
+#side .arHistory small{display:block;font-size:13px;font-weight:500;margin-top:2px;color:#526960}
+#side .arHistory em,#arDesk .arMobilePast em{background:#fff0d6;color:#80520d;padding:3px 6px}
+#side .arHistory .ic{width:18px}
+#side .arHistory em{position:absolute;bottom:5px;right:9px;font-size:12px;padding:2px 6px}
+#side .arHistory span{line-height:1.28}
+#side .arHistory small{padding-right:29px}
+#side .evBrand{margin-bottom:18px}
+#side hr{margin:9px 5px}
+#side [data-k="trainers"] svg:last-child{margin-left:auto;width:17px}
+#side [data-k="trainers"][aria-expanded="true"]{background:#eff6f2;color:#195840}
+#side [data-k="trainers"][aria-expanded="true"] svg:last-child{transform:rotate(90deg)}
+#evG-trainers>:not(.arMaterial){display:none!important}
+#evG-trainers{padding:0 0 0 14px;margin:0 0 5px 16px;border-left:1px solid #c8dcd0}
+#evG-trainers .arMaterial{display:flex!important;align-items:center;gap:8px;color:#264f43!important;font:600 15px/1.2 'Segoe UI',Arial,sans-serif!important;min-height:44px!important;width:100%;margin:0!important;padding:6px!important;background:transparent!important;cursor:pointer;text-decoration:none;border:0!important;border-radius:7px}
+#evG-trainers .arMaterial:hover{background:#edf5ef!important}
+#evG-trainers .arMaterial .ic{width:17px}
+#fullScreenPanel:has(.arPastView),#fullScreenPanel:has(.trHub){background:#f1f5f2!important;padding:14px!important}
+#fullScreenPanel:has(.arPastView) .fullScreenBack,#fullScreenPanel:has(.trHub) .fullScreenBack{position:static!important;color:#fff!important;background:#17634d!important;margin:0 0 10px!important;min-height:44px;font-size:16px}
+#fullScreenPanel .arPastView,#fullScreenPanel .trHub{max-width:920px;margin:0 auto;display:grid;gap:15px;color:#183d32}
+#fullScreenPanel :is(.arPastView,.trHub) h1{margin:0;color:#164b3a;font-size:26px}
+.arPastControls,.arPastView footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:16px}
+.arPastControls select,.arPastView footer :is(a,button){border:1px solid #bdd6c9;background:#fff;border-radius:10px;padding:8px 12px;font:inherit;color:#14563f;min-height:44px;max-width:100%;cursor:pointer;text-decoration:none}
+.arPastControls span{font-weight:600;margin-left:auto}
+.arPastRows{display:grid;gap:8px}
+#fullScreenPanel .arPastRows .hwbRow{display:flex;gap:7px;align-items:center;justify-content:space-between;font:600 17px/1.35 'Segoe UI',Arial,sans-serif;white-space:normal;width:100%;margin:0;background:#fff;color:#143d33;padding:12px;border:1px solid #d2e2da;min-height:54px;border-radius:12px;text-align:left;cursor:pointer}
+#fullScreenPanel .arPastRows .hwbRow span{white-space:normal;overflow-wrap:anywhere}
+#fullScreenPanel .arPastRows .hwbRow i{font-size:14px;white-space:nowrap;flex-shrink:0;color:#80520d;background:#fff0d6}
+#fullScreenPanel .arPastRows .hwbRow.done i{color:#17634d;background:#e1f3ea}
+#fullScreenPanel .arPastRows .hwbRow:hover,#fullScreenPanel .trTile:hover{border-color:#17634d}
+#fullScreenPanel .trGrid{align-items:stretch}
+#fullScreenPanel .trTile{color:#16503f;border-color:#cddfd6;font-size:16px}
+@media(min-width:801px) and (max-width:1050px){
+ #side .arHistory.evItem{gap:5px;font-size:13px;padding:6px}
+ #arDesk .arSet{padding:12px}
+ #arDesk .arHead p{font-size:14px}
+}
+@media(min-width:801px) and (max-height:665px){
+ body.deskOn #arDesk{gap:10px}
+ #arDesk .arSet{padding:10px 13px;gap:8px}
+ #arDesk .arIntro{min-height:90px;padding:8px 20px;gap:3px}
+ #arDesk h1{font-size:27px}
+ #side.side{padding-block:10px!important}
+ #side .evBrand{margin-bottom:11px}
+ #side .evItem{margin-block:0}
+ #side hr{margin-block:6px}
+}
+@media(max-width:800px){
+ body.deskOn #arDesk{gap:9px}
+ #arDesk .arIntro{min-height:88px;padding:9px 12px;gap:4px}
+ #arDesk h1{font-size:clamp(19px,5.6vw,25px)}
+ #arDesk .arSet{padding:8px 10px;gap:7px}
+ #arDesk .arHead p{font-size:13px}
+ #arDesk h2{font-size:20px}
+ #arDesk .arCell{font-size:18px}
+ #arDesk .arNums{gap:5px}
+ #arDesk .arStart{font-size:16px}
+ #arDesk .arBottom>button.arMobilePast{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 12px;margin:0 0 6px;font-weight:600;font-size:15px;color:#164e3c;width:100%;background:#e5f1e9}
+ #arDesk .arMobilePast svg:last-child{margin-left:auto}
+ #arDesk .arGuide summary{font-size:15px}
+ #side .arHistory.evItem{display:flex}
+ #fullScreenPanel .arPastRows .hwbRow{align-items:start;flex-direction:column;font-size:16px}
+ #fullScreenPanel .arPastRows .hwbRow i{margin-left:36px}
+ .arPastControls span{margin-left:0}
+}

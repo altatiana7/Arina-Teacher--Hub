@@ -24,6 +24,27 @@ function rowHTML(t,n){
  const mark=d?('✓ сдано'+(d.date?' · '+String(d.date).split(',')[0]:'')+(T.type==='write'||T.type==='speak'||!d.total?'':' · '+d.score+' / '+d.total)):t.kind==='open'?'тренировка · открыто всегда':started?'начато · продолжить':'не сдано';
  return '<button type="button" class="navRow hwbRow '+(d?'done':t.kind==='open'?'':'due')+'" onclick="openW3Task(\''+t.id+'\')"><span><em class="hwbN">'+n+'</em>'+T.title+'</span><i>'+mark+'</i></button>';
 }
+/* Open the previous lesson immediately. Earlier dates stay available here. */
+window.openPastHomework=function(requested){
+ const B=batches(),currentPack=B.find(b=>b.tasks.some(t=>window.arina1214Data?.[t.id]));
+ const past=B.filter(b=>b.given<(currentPack||B[0]).given);
+ const selected=past.find(b=>b.given===requested)||past[0];
+ if(!selected)return openHwOlder();
+ const side=document.getElementById('side');
+ side.classList.remove('open');
+ document.querySelectorAll('.evGroup.open').forEach(g=>g.classList.remove('open'));
+ if(!document.body.classList.contains('deskOn'))evGo('hw');
+ const options=past.map(b=>'<option value="'+b.given+'" '+(b===selected?'selected':'')+'>'+C.ru(b.due)+' · '+(b.left.length?'осталось '+b.left.length:'сдано')+'</option>').join('');
+ const rows=selected.left.concat(selected.must.filter(t=>done(t.id)),selected.tasks.filter(t=>t.kind==='open'));
+ openFullScreen('','<section id="navRoot" class="arPastView"><h1>Прошлая домашка</h1>'+
+  '<div class="arPastControls"><label for="arPastDate">К уроку</label><select id="arPastDate">'+options+'</select><span>Сдано '+selected.doneN+' из '+selected.must.length+'</span></div>'+
+  '<div class="arPastRows">'+rows.map((t,i)=>rowHTML(t,i+1)).join('')+'</div>'+
+  '<footer><button type="button" onclick="openHwOlder()">Задания по неделям</button><a href="./ege37-homework-2026-10-31/">Архив за 31 октября</a></footer></section>');
+ const panel=document.getElementById('fullScreenPanel'),back=panel.querySelector('.fullScreenBack');
+ panel.scrollTop=0;back.textContent='← К домашке';back.onclick=()=>evGo('hw');
+ panel.querySelector('#arPastDate').onchange=e=>{openPastHomework(e.target.value);document.getElementById('arPastDate').focus()};
+ try{PL=null}catch(e){}
+};
 window.openHwBoard=function(requested){
  const B=batches(),cur=B.find(b=>b.given===requested)||current(B),old=olderLeft();
  if(!B.length){if(oldNavigator)oldNavigator();return}
