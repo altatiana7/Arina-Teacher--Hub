@@ -31,7 +31,7 @@ window.openHwBoard=function(){
   tabs+='<button type="button" class="navTab'+(on?' on':'')+(b.left.length?' left':'')+'" data-w="'+k+'" onclick="navShowWeek('+k+')"><b>К уроку '+C.ruShort(b.due)+'</b><small>'+(b.left.length?'осталось '+b.left.length+' из '+b.must.length+(over?' · срок прошёл':''):'всё сдано')+'</small></button>';
   /* по порядку: сначала то, что ещё не сдано, потом сданное, в конце — тренировка */
   const order=b.tasks.filter(t=>t.kind!=='open'&&!done(t.id)).concat(b.tasks.filter(t=>t.kind!=='open'&&done(t.id)),b.tasks.filter(t=>t.kind==='open'));
-  panes+='<div class="navCol navPane'+(on?' on':'')+'" data-w="'+k+'"><div class="navLesson">Задано на уроке '+C.ruShort(b.lesson)+' → '+(isOver(b)?'срок был '+C.ru(b.due):'сдать '+dueWord(b))+' · сдано '+b.doneN+' из '+b.must.length+'</div>'+order.map((t,i)=>rowHTML(t,i+1)).join('')+'</div>';
+  panes+='<div class="navCol navPane'+(on?' on':'')+'" data-w="'+k+'"><div class="navLesson">Задано на уроке '+C.ruShort(b.lesson)+' → '+(isOver(b)?'срок был '+C.ru(b.due):'сдать '+dueWord(b))+' · сдано '+b.doneN+' из '+b.must.length+'</div>'+(window.arina1214Menu?.(b.tasks)||order.map((t,i)=>rowHTML(t,i+1)).join(''))+'</div>';
  });
  tabs+='<button type="button" class="navTab'+(old.length?' left':'')+'" onclick="openHwOlder()"><b>Раньше · октябрь</b><small>'+(old.length?'не сдано '+old.length:'всё сдано')+'</small></button>';
  openFullScreen('','<div class="nav navTight hwb" id="navRoot"><div class="navTop"><h1>Homework</h1><div class="hwbNow">'+todayLine()+'</div></div><div class="navTabs">'+tabs+'</div>'+panes+'</div>');

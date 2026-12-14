@@ -1,0 +1,61 @@
+.ahMenu,#ahWork{color:#143f35;font:500 17px/1.35 "Segoe UI",Arial,sans-serif;grid-column:1/-1}
+.ahMenu{display:grid;gap:12px;width:min(100%,1080px);margin:7px auto}
+.ahMenu section,.ahReceipt{background:#fff;border:1px solid #c9ded6;border-radius:15px;padding:14px 18px}
+.ahMenu h2{display:flex;align-items:center;justify-content:space-between;font-size:21px;color:#114939;margin:0 0 10px}
+.ahMenu small{font-size:15px;color:#526b65}.ahMenu p{margin:0;font-size:16px}
+.ahStrip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;min-width:0}
+.ahMenu .ahNum,#ahWork button{display:block;cursor:pointer;background:white;border:1px solid #afcdc1;color:#154e40;border-radius:10px;font:650 17px/1.15 "Segoe UI",Arial,sans-serif;padding:6px 12px;min-height:44px;margin:0}
+#ahWork .ahNum,.ahMenu .ahNum{padding:4px;min-width:0;width:100%}
+.ahStrip button.ahNum.ahStarted,#ahWork .ahStarted{border-bottom:4px solid #b98c36;background:#fffaed}
+.ahStrip button.ahNum.ahDone,#ahWork .ahDone{background:#d7ede2}
+#ahWork button[aria-current],#ahWork button:hover,.ahMenu button.ahNum:hover{background:#17634d;color:white}
+#fullScreenPanel:has(#ahWork){position:fixed!important;inset:0!important;padding:0!important;background:#e7eee8!important;overflow:hidden!important;z-index:100000}
+#fullScreenPanel:has(#ahWork)>.content{display:block!important;max-width:none!important;width:100%!important;padding:0!important;margin:0!important}
+#fullScreenPanel:has(#ahWork) .fullScreenBack{display:none!important}
+#ahWork{margin:auto;box-sizing:border-box;max-width:1550px;height:100dvh;padding:8px 14px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px}
+#ahWork header,#ahWork footer,#ahWork .ahSub{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#ahWork header,#ahWork footer{justify-content:space-between}
+#ahWork .ahStrip{flex:1;max-width:780px}
+#ahWork footer{border-top:1px solid #bfcec6;padding-top:6px}
+#ahWork #ahSend{background:#e8c572;border-color:#c49d4d;color:#292312;font-weight:700}
+#ahWork button:disabled{opacity:.7;cursor:wait}
+#ahSheet{overflow:auto;min-width:0;border-radius:14px;background:#fff;border:1px solid #c7d9d2}
+#ahSheet .ege-written,#ahSheet .exam-main,#ahSheet .stage,#ahSheet .panel{display:block!important;overflow:visible!important;margin:0!important;width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;padding:0!important;box-sizing:border-box;border:0!important}
+#ahSheet .panel.flow{padding:12px 22px!important;color:#172e29;background:#fff}
+#ahSheet .flow .cols,#ahSheet .ege-continuous-text,#ahSheet .flow p{font:400 20px/1.66 "Segoe UI",Arial,sans-serif!important;letter-spacing:normal!important;margin:0 0 7px!important}
+#ahSheet h3{margin:3px 0 6px!important;font:700 22px/1.15 "Segoe UI",Arial,sans-serif!important;color:#16543f}
+#ahSheet .fgap{max-width:100%;vertical-align:middle;white-space:normal}
+#ahSheet .fnum{background:#17634d;color:white;font-size:15px;line-height:1.15}
+#ahSheet .base{font:650 15px/1.2 "Segoe UI",Arial,sans-serif}
+#ahSheet .flow .vsel,#ahSheet .flow input.fin{padding:2px 6px!important;font:600 18px/1.35 "Segoe UI",Arial,sans-serif!important;height:33px!important;max-width:100%;width:auto!important;background:#f4faf7!important;color:#124c41!important;border:1px solid #83af9f!important;border-radius:7px!important}
+#ahSheet .flow input.fin{width:15ch!important}
+#ahSheet :is(input,select):focus{outline:2px solid #236f58;outline-offset:1px}
+#ahSheet :disabled{opacity:1}
+@media(min-width:901px) and (max-height:690px){
+ #ahSheet .flow .cols,#ahSheet .ege-continuous-text,#ahSheet .flow p{font-size:18px!important;line-height:1.45!important;margin-bottom:4px!important}
+ #ahSheet .panel.flow{padding:6px 15px!important}
+ #ahSheet .flow .vsel,#ahSheet .flow input.fin{font-size:16px!important;height:28px!important}
+ #ahWork{padding:5px 10px;gap:3px}
+}
+@media(max-width:940px){
+ #ahWork header{gap:6px}#ahWork .ahStrip{flex-basis:100%;order:4;max-width:none}
+ #ahWork{padding:6px;gap:5px;font-size:15px}#ahWork .ahSub{gap:5px;font-size:14px}
+ #ahWork header button,#ahWork footer button{font-size:15px;padding:6px}
+ #ahSheet .panel.flow{padding:8px 12px!important}#ahSheet .flow p{font-size:18px!important}
+}
+@media(max-width:560px){
+ .ahStrip{grid-template-columns:repeat(5,1fr);gap:4px}.ahMenu section{padding:9px}
+ #ahWork footer{gap:4px;justify-content:center;padding-top:3px}#ahWork #ahSend{width:100%}
+ #ahWork header strong{font-size:14px}#ahWork .ahSub{justify-content:center}
+ #ahSheet .flow input.fin{width:12ch!important}#ahSheet .base{font-size:13px}
+}
+#ahSheet .exam-main .stage .panel.flow{width:100%!important;max-width:1320px!important;margin:0 auto!important;box-shadow:none!important;padding:12px 20px!important}
+@media(max-height:690px),(max-width:650px){#ahSheet .exam-main .stage .panel.flow{padding:6px 12px!important}}
+@media(max-width:940px),(max-height:690px){
+ #navRoot.hwb:has(.ahMenu) .navTabs{display:flex!important;flex-flow:row nowrap!important;overflow-x:auto!important;width:100%;padding-bottom:4px}
+ #navRoot.hwb:has(.ahMenu) .navTab{flex:none!important;min-height:44px}
+}
+@media(min-width:941px) and (max-height:690px){
+ #ahSheet .flow .cols p.vp{font-size:17px!important;line-height:1.34!important;margin:0 0 3px!important}
+ #ahSheet .flow .cols .vsel{height:26px!important;padding:1px 3px!important}
+}
