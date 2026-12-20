@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>ЕГЭ · Homework · 20 декабря</title><style>:root{color-scheme:light;--surface:#fffefa;--ink:#1a3b30;--muted:#4e6258;--line:#c7d7ca;--green:#17634d}*{box-sizing:border-box}body{margin:0;background:#e8efe9;color:var(--ink);font:clamp(17px,1.45vw,22px)/1.55 system-ui,sans-serif}.wrap{max-width:1080px;margin:auto;padding:12px clamp(12px,2.4vw,25px)}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,3vw,34px);line-height:1.16}h2{font-size:1.13em}h3{font-size:1.01em}small,.hint{color:var(--muted)}header{display:grid;gap:4px;margin-bottom:10px}nav{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}button,input,select{font:inherit;color:inherit}button{border:1px solid #aebfb4;background:white;border-radius:8px;padding:4px 11px;cursor:pointer}button:disabled{opacity:.65;cursor:default}nav button[aria-current=true],button.primary{color:white;background:var(--green);border-color:var(--green)}input,select{min-width:0;max-width:100%;border:1px solid #8da49a;background:white;border-radius:6px;padding:3px 6px;vertical-align:baseline}input{width:clamp(111px,13vw,164px)}select{min-width:118px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #287b63;outline-offset:2px}.chapter{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px clamp(10px,2vw,16px);margin:7px 0}.chapter p{margin:4px 0}.chapter h3{margin-bottom:3px}.gap,.gap label{display:inline-flex;align-items:baseline;gap:4px;max-width:100%;margin-inline:2px;white-space:normal;flex-wrap:wrap}.gap strong{font-size:.77em;letter-spacing:.03em}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.status{font-weight:680;min-height:1.55em}.sent{background:#e5f1e8;border-color:#82a993}.hints{font-size:.87em;margin-bottom:4px}.return{font-size:.85em;color:var(--green)}@media(max-width:480px){nav button{flex-grow:1}.chapter p{line-height:1.65}}
-.emailtext,textarea{white-space:pre-wrap}textarea{width:100%;min-height:180px;padding:10px;background:white;border:1px solid #8da49a;border-radius:8px;font:inherit;color:inherit;resize:vertical}.count{font-size:.85em;color:var(--muted)}.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chiprow button[aria-current=true]{outline:2px solid #17634d;background:#e6f4eb}.notes{font-size:.84em;color:var(--muted)}.done{color:#17634d}.actions{position:sticky;bottom:0;background:#e8efe9;padding:7px 0}</style></head>
+.emailtext,textarea{white-space:pre-wrap}textarea{width:100%;min-height:180px;padding:10px;background:white;border:1px solid #8da49a;border-radius:8px;font:inherit;color:inherit;resize:vertical}.count{font-size:.85em;color:var(--muted)}.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chiprow button[aria-current=true]{outline:2px solid #17634d;background:#e6f4eb}.notes{font-size:.84em;color:var(--muted)}.done{color:#17634d}.actions{position:sticky;bottom:0;background:#e8efe9;padding:7px 0}body[data-section="v"]{--green:#315987;--ink:#1d466e;--line:#cedcec;background:#edf3fa}body[data-section="w"]{--green:#743755;--ink:#502e43;--line:#e4cddd;background:#f8edf4}body[data-section="v"] .actions{background:#edf3fa}body[data-section="w"] .actions,body[data-section="w"] .chiprow button[aria-current=true]{background:#f8edf4}.chiprow button[aria-current=true]{outline-color:var(--green)}nav button[data-tab="g"]{border-color:#bdd7ca;color:#17634d}nav button[data-tab="v"]{border-color:#cedcec;color:#315987}nav button[data-tab="w"]{border-color:#e4cddd;color:#743755}nav button[aria-current=true]{color:white}</style></head>
 <body><main class="wrap"><header><small>HOMEWORK · 20 декабря</small><h1>ЕГЭ · Продолжение</h1><p class="hint">6 пропусков в грамматике, 6 в лексике и 6 отдельных писем. Отправляй каждый блок или письмо отдельно.</p></header>
 <nav id="tabs" aria-label="Разделы"></nav><div id="letters" class="chiprow" aria-label="Темы писем" hidden></div>
 <form id="work"><h2 id="heading" tabindex="-1"></h2><p id="guide" class="hints"></p><div id="content"></div><div class="actions"><button id="submit" class="primary" type="submit">Отправить учителю</button><span id="status" role="status"></span></div></form>
@@ -11,7 +11,8 @@ const BANK=[{"type":"g","id":"hw1220-ng","label":"Грамматика · 6","se
 const $=id=>document.getElementById(id);
 const K='arina-homework-20261220-hw6';
 const getDraft=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')||{}}catch{return {}}};
-let data=getDraft(),idx=0,lastLetter=2,busy=false;
+const params=new URLSearchParams(location.search),requested=params.get('block'),item=/^[1-6]$/.test(params.get('item')||'')?Number(params.get('item')):1;
+let data=getDraft(),idx=requested==='v'?1:requested==='w'?1+item:0,lastLetter=requested==='w'?idx:2,busy=false;
 const conn=()=>{try{return parent!==window&&typeof parent.arina19Submit==='function'}catch{return false}};
 const sent=x=>conn()&&parent.arina19Sent(x.id);
 const node=(tag,value='')=>{const el=document.createElement(tag);el.textContent=value;return el};
@@ -19,9 +20,10 @@ const put=(id,k,val)=>{(data[id]??={})[k]=val;try{localStorage.setItem(K,JSON.st
 function choose(i){if(busy)return;idx=i;if(i>=2)lastLetter=i;render();$('heading').focus()}
 function render(){
  const set=BANK[idx],done=sent(set),isW=set.type==='w',body=$('content');
+ document.body.dataset.section=set.type;
  $('tabs').replaceChildren();$('letters').replaceChildren();body.replaceChildren();
  const tabs=['Грамматика · 6'+(sent(BANK[0])?' ✓':''),'Лексика · 6'+(sent(BANK[1])?' ✓':''),'Письмо №37 · '+BANK.slice(2).filter(sent).length+'/6'];
- tabs.forEach((s,j)=>{const bt=node('button',s);bt.type='button';bt.setAttribute('aria-current',String(j===Math.min(idx,2)));bt.onclick=()=>choose(j===2?lastLetter:j);$('tabs').append(bt)});
+ tabs.forEach((s,j)=>{const bt=node('button',s);bt.type='button';bt.setAttribute('aria-current',String(j===Math.min(idx,2)));bt.dataset.tab=['g','v','w'][j];bt.onclick=()=>choose(j===2?lastLetter:j);$('tabs').append(bt)});
  $('letters').hidden=!isW;$('letters').style.display=isW?'':'none';
  if(isW)BANK.slice(2).forEach((w,i)=>{const bt=node('button',(i+1)+'. '+w.label+(sent(w)?' ✓':''));bt.type='button';bt.setAttribute('aria-current',String(idx===i+2));bt.onclick=()=>choose(i+2);$('letters').append(bt)});
  $('heading').textContent=isW?'Email '+(idx-1)+' · '+set.topic:set.type==='g'?'Grammar · 19–24':'Vocabulary · 31–36';
@@ -61,5 +63,10 @@ $('work').onsubmit=async ev=>{
   await parent.arina19Submit({test_id:set.id,test_title:label+' · 20 декабря',answers:{...answers,manual:true,passage},details,score:0,max_score:6},answers);busy=false;render();
  }catch{busy=false;$('submit').disabled=false;fields.forEach(x=>x.disabled=false);$('status').textContent='Отправка не подтверждена. Черновик сохранён, можно повторить.'}
 };
-render();if(conn())parent.arina19Sync().then(()=>{if(!busy)render()}).catch(()=>{});
+render();
+if(params.has('item')&&requested!=='w'){
+ const focus=()=>{const field=$('work').elements['q'+((requested==='v'?30:18)+item)];if(field&&!field.disabled)field.focus({preventScroll:true})};
+ requestAnimationFrame(focus);
+}
+if(conn())parent.arina19Sync().then(()=>{if(!busy){const named=document.activeElement?.name;render();if(named){$('work').elements[named]?.focus({preventScroll:true})}}}).catch(()=>{});
 </script></body></html>

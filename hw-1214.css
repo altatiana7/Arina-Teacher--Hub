@@ -287,3 +287,17 @@ body.deskOn #arDesk{max-width:920px;gap:14px}
 
 #arDesk .arExtraHomework{display:grid;gap:6px;padding:10px 14px;min-height:44px;align-content:center;border:1px dashed #bdcfc5;border-radius:12px;color:#496557;font-size:15px}
 #arDesk .arExtraHomework button{min-height:44px;text-align:left;background:white;border:1px solid #cbded3;border-radius:8px;padding:8px 12px}
+
+#arDesk .arCurrentIntro{min-height:110px;padding-block:12px}
+#arDesk .arNewSets{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}
+#arDesk .arNewSets .arSet{padding:12px;gap:10px;border-radius:15px}
+#arDesk .arNewSets .arHead{gap:9px}
+#arDesk .arNewSets h2{font-size:clamp(20px,1.9vw,25px)}
+#arDesk .arNewSets .arHead p,#arDesk .arNewSets .arHead b{font-size:14px}
+#arDesk .arNewSets .arBadge{display:grid;width:36px;height:36px;border-radius:10px}
+#arDesk .arNewSets .arBadge .ic{width:20px;height:20px}
+#arDesk .arNewSets .arNums{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#arDesk .arNewSets .arCell{min-height:40px;font-size:19px;border-radius:8px}
+#arDesk .arNewSets .arStart{min-height:42px;font-size:16px;border-radius:9px}
+.arSet.letters{--accent:#743755;--pale:#f4e7ef;--line:#e4cddd;--cell:#fcf6fa}
+@media(max-width:440px){#arDesk .arNewSets .arNums{grid-template-columns:repeat(6,minmax(0,1fr))}}

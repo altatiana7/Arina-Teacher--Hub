@@ -121,15 +121,30 @@ window.arina19Submit=async(payload,answers)=>{
   w3Set(id,{done:{answers,total:payload.max_score,date:new Date().toLocaleDateString('ru-RU'),pending:false}});
  }finally{sending19.delete(id)}
 };
-function show19(code){
+const freshIds=['hw1220-ng','hw1220-nv',...Array.from({length:6},(_,i)=>'hw1220-e'+(i+1))];
+const freshCompleted=()=>freshIds.filter(window.arina19Sent).length;
+function freshCard(type){
+ const ix=type==='g'?0:type==='v'?1:2,writing=ix===2;
+ const title=['Грамматика','Лексика','Письмо'][ix],desc=['Впиши форму слова','Выбери слово по смыслу','Электронное письмо №37'][ix];
+ const topics=['Volunteering','Natural phenomena','Future plans','Camping','Environment protection','Russian cuisine'];
+ const flags=Array.from({length:6},(_,n)=>window.arina19Sent(freshIds[writing?n+2:ix]));
+ const n=flags.filter(Boolean).length, first=flags.indexOf(false);
+ const qs=Array.from({length:6},(_,i)=>{
+ const detail=writing?topics[i]:'пропуск '+((ix===0?19:31)+i);
+ return '<button type="button" class="arCell '+(flags[i]?'sent':'empty')+'" data-ar19="next" data-new-open="'+type+'" data-new-item="'+(i+1)+'" title="'+detail+'" aria-label="'+title+' · '+detail+(flags[i]?' · сдано':'')+'">'+(i+1)+(flags[i]?icon('check'):'')+'</button>';
+ }).join('');
+ const cta=first<0?'Открыть сданное':writing?'Открыть письмо '+(first+1):'Открыть задание';
+ return '<article class="arSet '+['forms','words','letters'][ix]+'"><div class="arHead"><span class="arBadge">'+icon(['pen','book','mail'][ix])+'</span><div><h2>'+title+'</h2><p>'+desc+'</p></div><b>'+n+' / 6</b></div><div class="arNums">'+qs+'</div><button type="button" class="arStart" data-ar19="next" data-new-open="'+type+'" data-new-item="'+(first<0?1:first+1)+'">'+cta+icon('right')+'</button></article>';
+}
+function show19(code,block,item){
  if(!Object.hasOwn(homework19,code))return;
  const [name,url]=homework19[code];
  const frame=doc.createElement('iframe');
- frame.id='ar19Frame';frame.title=name;frame.src=url+(code==='ege'?'?v=submitted-status':'');
+ frame.id='ar19Frame';frame.title=name;frame.src=url+(code==='ege'?'?v=submitted-status':code==='next'?'?'+new URLSearchParams({v:'20261220-cards',block:block||'g',item:item||'1'}):'');
  frame.style.cssText='display:block;width:100%;height:min(78vh,900px);min-height:360px;background:#fdfcf8;border:1px solid #caddd3;border-radius:12px';
  const back=doc.createElement('button');
  back.type='button';back.className='arFresh';back.textContent='← К домашке';
- back.onclick=()=>{desk.replaceChildren();paint();desk.querySelector('[data-ar19="'+code+'"]')?.focus()};
+ back.onclick=()=>{desk.replaceChildren();paint();(block?desk.querySelector('.arStart[data-new-open="'+block+'"]'):desk.querySelector('[data-ar19="'+code+'"]'))?.focus()};
  desk.replaceChildren(back,frame);back.focus();scrollTo(0,0);
 }
 function paint(){
@@ -152,9 +167,9 @@ function paint(){
   badge.title='Осталось в текущей домашке';badge.textContent=remaining;badge.style.display=remaining?'':'none';
  }
  if(!body.classList.contains('deskOn'))return;
- desk.innerHTML='<header class="arIntro"><div class="arKicker">'+icon('date')+'Homework'+'</div>'+
- '<h1>Домашняя работа</h1></header>'+
- '<section class="arExtraHomework" aria-label="Домашняя работа на 20 декабря"><b>Новая домашняя работа · 20 декабря</b><button type="button" data-ar19="next">ЕГЭ · Грамматика 6 · Лексика 6 · Письмо 6</button></section>'+ 
+ const recent=freshCompleted();
+ desk.innerHTML='<header class="arIntro arCurrentIntro"><div class="arKicker">'+icon('date')+'20 декабря'+'</div><h1>Домашняя работа</h1><div class="arProgress"><progress value="'+recent+'" max="8" aria-label="Сдано блоков и писем"></progress><span>Сдано <b>'+recent+' из 8</b></span></div></header>'+
+ '<section class="arSets arNewSets" aria-label="Домашняя работа на 20 декабря">'+['g','v','w'].map(freshCard).join('')+'</section>'+
  '<section class="arExtraHomework" aria-label="Домашняя работа к 19 декабря"><b>К уроку 19 декабря</b>'+
  '<button type="button" data-ar19="ege">Практика ЕГЭ · '+(count19()?('сдано '+count19()+' из 25'):'25 вариантов')+'</button>'+
  '<button type="button" data-ar19="edu">Education Revision · лексика, грамматика, чтение и аудио</button></section>'+
@@ -176,7 +191,7 @@ desk.addEventListener('toggle',e=>{
 },true);
 desk.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.ar19)show19(b.dataset.ar19);
+ if(b.dataset.ar19)show19(b.dataset.ar19,b.dataset.newOpen,b.dataset.newItem);
  else if(b.dataset.variant||b.dataset.start)openW3Task(b.dataset.variant||b.dataset.start);
 
  else if(b.hasAttribute('data-archive'))openPastHomework();
