@@ -89,24 +89,42 @@ const homework19={
 };
 const valid19=/^hw1216-(?:g(?:1[1-9]|20)|wf(?:[1-9]|10)|v1[1-5])$/;
 const sending19=new Set();
-window.arina19Sent=id=>valid19.test(id)&&complete(id);
+const server19=new Set();
+let sync19=null;
+window.arina19Sent=id=>valid19.test(id)&&(server19.has(id)||(complete(id)&&!w3Get(id).done.pending));
+window.arina19Sync=()=>sync19??=(async()=>{
+ try{
+  const rows=await arinaFetchDone();
+  if(!Array.isArray(rows))return;
+  for(const row of rows){
+   const id=row?.test_id;
+   if(!valid19.test(id))continue;
+   if(Array.isArray(row.details)&&row.details.length&&row.details.every(d=>!String(d?.chosen??'').trim()||String(d.chosen).trim()==='—'))continue;
+   server19.add(id);
+  }
+  paint();
+ }finally{sync19=null}
+})();
+const count19=()=>['g','wf','v'].flatMap((t,i)=>Array.from({length:i===2?5:10},(_,n)=>'hw1216-'+t+((i===1?1:11)+n))).filter(window.arina19Sent).length;
 window.arina19Submit=async(payload,answers)=>{
  const id=payload.test_id;
  if(!valid19.test(id))throw Error('Unknown variant');
- if(complete(id))return;
+ await window.arina19Sync();
+ if(window.arina19Sent(id))return;
  if(sending19.has(id))throw Error('Already sending');
  sending19.add(id);
  try{
   const result=await saveArinaHomework(payload);
   if(result==null||result===false||result.error||result.success===false||result.ok===false)throw Error('Unconfirmed');
-  w3Set(id,{done:{answers,total:0,date:new Date().toLocaleDateString('ru-RU'),pending:false}});
+  server19.add(id);
+  w3Set(id,{done:{answers,total:payload.max_score,date:new Date().toLocaleDateString('ru-RU'),pending:false}});
  }finally{sending19.delete(id)}
 };
 function show19(code){
  if(!Object.hasOwn(homework19,code))return;
  const [name,url]=homework19[code];
  const frame=doc.createElement('iframe');
- frame.id='ar19Frame';frame.title=name;frame.src=url;
+ frame.id='ar19Frame';frame.title=name;frame.src=url+(code==='ege'?'?v=submitted-status':'');
  frame.style.cssText='display:block;width:100%;height:min(78vh,900px);min-height:360px;background:#fdfcf8;border:1px solid #caddd3;border-radius:12px';
  const back=doc.createElement('button');
  back.type='button';back.className='arFresh';back.textContent='← К домашке';
@@ -136,7 +154,7 @@ function paint(){
  desk.innerHTML='<header class="arIntro"><div class="arKicker">'+icon('date')+'Homework'+'</div>'+
  '<h1>Домашняя работа</h1></header>'+
  '<section class="arExtraHomework" aria-label="Домашняя работа к 19 декабря"><b>К уроку 19 декабря</b>'+
- '<button type="button" data-ar19="ege">Практика ЕГЭ · 25 вариантов</button>'+
+ '<button type="button" data-ar19="ege">Практика ЕГЭ · '+(count19()?('сдано '+count19()+' из 25'):'25 вариантов')+'</button>'+
  '<button type="button" data-ar19="edu">Education Revision · лексика, грамматика, чтение и аудио</button></section>'+
  '<details class="arGuide" '+(desk.querySelector('#ar19Old')?.open?'open':'')+' id="ar19Old"><summary>'+icon('archive')+'Предыдущая домашняя работа'+icon('chev')+'</summary>'+
  '<header class="arIntro"><div class="arProgress"><progress value="'+count+'" max="'+ids.length+'"></progress><span>Сдано <b>'+count+' из '+ids.length+'</b></span></div></header>'+
@@ -193,6 +211,8 @@ window.showArinaLessons=function(w=ACTIVE_WEEK){
  });
 };
 
+window.addEventListener('load',()=>window.arina19Sync());
+window.addEventListener('online',()=>window.arina19Sync());
 const q=new URLSearchParams(location.search);
 if(!q.has('section')&&!q.has('hw')&&!q.has('task')||q.get('assignment')==='1214')showArinaDesk();else paint();
 })();
