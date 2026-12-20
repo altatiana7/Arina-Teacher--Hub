@@ -84,10 +84,11 @@ function card(list,gr){
  '<div class="arNums">'+cells+'</div>'+(next?'<button class="arStart" data-start="'+next+'">'+cta+icon('right')+'</button>':'<div class="arSent">'+icon('check')+cta+'</div>')+'</article>';
 }
 const homework19={
+ redo:['ЕГЭ · Работа над ошибками','homework-19/error-focus.html'],
  ege:['Практика ЕГЭ','homework-19/ege.html'],
  edu:['Education Revision','homework-19/education.html']
 };
-const valid19=/^hw1216-(?:g(?:1[1-9]|20)|wf(?:[1-9]|10)|v1[1-5])$/;
+const valid19=/^(?:hw1216-(?:g(?:1[1-9]|20)|wf(?:[1-9]|10)|v1[1-5])|hw1220-r[gwv])$/;
 const sending19=new Set();
 const server19=new Set();
 let sync19=null;
@@ -153,6 +154,7 @@ function paint(){
  if(!body.classList.contains('deskOn'))return;
  desk.innerHTML='<header class="arIntro"><div class="arKicker">'+icon('date')+'Homework'+'</div>'+
  '<h1>Домашняя работа</h1></header>'+
+ '<section class="arExtraHomework" aria-label="Новая домашняя работа"><b>Новая домашняя работа · 20 декабря</b><button type="button" data-ar19="redo">ЕГЭ · Работа над ошибками · '+['g','w','v'].filter(k=>window.arina19Sent('hw1220-r'+k)).length+' из 3 сдано</button></section>'+
  '<section class="arExtraHomework" aria-label="Домашняя работа к 19 декабря"><b>К уроку 19 декабря</b>'+
  '<button type="button" data-ar19="ege">Практика ЕГЭ · '+(count19()?('сдано '+count19()+' из 25'):'25 вариантов')+'</button>'+
  '<button type="button" data-ar19="edu">Education Revision · лексика, грамматика, чтение и аудио</button></section>'+
