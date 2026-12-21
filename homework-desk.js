@@ -88,6 +88,7 @@ function card(list,gr){
 const wednesdayListeningId='hw1223-listening23';
 let wednesdayListeningSent=false;
 const wednesdayReading='w4l2-r11',wednesdaySpeaking='w4l2-iv-schools';
+const educationCards='education-30-days-cards.html';
 function availableWednesday(){
  const done=id=>complete(id)&&!w3Get(id).done?.pending;
  const items=[
@@ -96,18 +97,31 @@ function availableWednesday(){
    ...[2,5].filter(n=>!window.arina19Sent('hw1220-e'+n)).map(n=>['Writing','Email '+n,'data-ar19="next" data-ar-wed-letter data-new-open="w" data-new-item="'+n+'"']),
    !done(wednesdaySpeaking)&&['Speaking','Schools of the future','data-ar-wed-task="speak" data-variant="'+wednesdaySpeaking+'"']
  ].filter(Boolean);
- return '<section id="homework-23-december" class="arExtraHomework arWednesday" aria-label="Homework for Wednesday 23 December"><div><small>WEDNESDAY · 23 DECEMBER</small><h2>Homework</h2><p>Только задания, которые ещё не сданы.</p></div><div class="arWedList">'+(items.length?items.map(([t,l,a])=>'<button type="button" '+a+'><b>'+t+'</b><span>'+l+'</span></button>').join(''):'<strong>✓ Всё сдано</strong>')+'</div></section>';
+ return '<section id="homework-23-december" class="arExtraHomework arWednesday" aria-label="Homework for Wednesday 23 December"><div class="arWedHead"><div><small>WEDNESDAY · 23 DECEMBER</small><h2>Homework</h2><p>Только задания, которые ещё не сданы.</p></div><a class="arTopicsShortcut" href="'+educationCards+'"><span>TOPICS · FLASHCARDS</span><strong>Education · 30 Days Practice</strong></a></div><div class="arWedList">'+(items.length?items.map(([t,l,a])=>'<button type="button" '+a+'><b>'+t+'</b><span>'+l+'</span></button>').join(''):'<strong>✓ Всё сдано</strong>')+'</div></section>';
 }
 const topicsGroup=doc.getElementById('evG-topics');
 if(topicsGroup){
  doc.querySelectorAll('.evItem[data-k="topics"],#evTabs [data-k="topics"]').forEach(b=>{for(const t of b.childNodes){if(t.nodeType===3&&t.textContent.trim()==='Темы')t.textContent='Topics'}});
- const original=topicsGroup.querySelector('[data-edu-topic]');
+ const topicsTab=doc.querySelector('.side .evItem[data-k="topics"]');
+ const homeworkTab=doc.querySelector('.side .evItem[data-k="hw"]');
+ if(topicsTab&&homeworkTab)homeworkTab.after(topicsTab,topicsGroup);
+ if(new URLSearchParams(location.search).get('section')==='topics'&&!topicsGroup.classList.contains('open'))topicsTab?.click();
  const deckLink=doc.createElement('a');
- deckLink.className='evEduTopic arTopicDeck';deckLink.href='education-30-days-cards.html';deckLink.textContent='Education · 30 Days Practice';
+ deckLink.className='evEduTopic arTopicDeck';deckLink.href=educationCards;deckLink.textContent='Education · 30 Days Practice';
  deckLink.setAttribute('aria-label','Education · 30 Days Practice · 60 question and answer cards');
- if(original)original.after(deckLink);else topicsGroup.prepend(deckLink);
+ topicsGroup.prepend(deckLink);
 }
 doc.head.insertAdjacentHTML('beforeend',`<style>
+
+.side .evItem[data-k="topics"],.side .evItem[data-k="topics"]:not(.on){color:#174a39;font-weight:800;background:#ddf0e5;border-left:3px solid #388570}
+.side .evItem[data-k="topics"].on{background:#c9e8d8}
+.side a.arTopicDeck{font-weight:750!important}
+.arWedHead{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:4px}
+.arTopicsShortcut{display:block;flex:0 1 auto;padding:5px 10px;border:1px solid #86b69f;border-radius:8px;background:#dcefe5;color:#164635;text-decoration:none;line-height:1.2}
+.arTopicsShortcut span,.arTopicsShortcut strong{display:block}.arTopicsShortcut span{font-size:10px;font-weight:750;letter-spacing:.065em;margin-bottom:2px}.arTopicsShortcut strong{font-size:13px;font-weight:750}
+.arTopicsShortcut:hover{background:#cce9d9}.arTopicsShortcut:focus-visible{outline:2px solid #1e6e52;outline-offset:2px}
+@media(max-width:800px){#evTabs button[data-k="topics"]{background:#dcefe5;color:#174a39;font-weight:800;border-radius:8px}#evTabs button[data-k="topics"].on{background:#c9e8d8}}
+@media(max-width:540px){.arWedHead{align-items:flex-start;flex-wrap:wrap}.arTopicsShortcut{margin-bottom:3px}}
 .arTopicDeck{display:block;color:#215a45;text-decoration:none;padding:7px 10px;margin:4px 0 7px;border:1px solid #b5d7c8;border-radius:8px;line-height:1.24;background:#e6f4eb}
 .arWednesday{display:block!important;background:#f2f9f5!important;border:1px solid #c8ded1!important;padding:12px!important;margin:0 0 10px!important;border-radius:13px}
 .arWednesday h2{margin:0;color:#194e3f}.arWednesday p{margin:1px 0 7px;font-size:13px}.arWednesday small{font-weight:800;letter-spacing:.07em;color:#3a695b}
