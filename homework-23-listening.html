@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Listening · Tasks 2 and 3–9</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#142544;font:18px/1.5 system-ui,sans-serif}header,main{max-width:1440px;margin:auto;padding:12px 20px}header{display:flex;align-items:center;gap:20px}a{color:#203c76}nav{display:flex;gap:7px;flex-wrap:wrap}button,select,input{font:inherit}button{border:1px solid #b1bfd4;border-radius:8px;background:#fff;color:#203c76;padding:7px 10px;cursor:pointer}button[aria-current=step],button[type=submit]{background:#203c76;color:white}button:disabled{opacity:.5;cursor:default}h1{font-size:1.4rem;margin:8px 0}#note{margin:0 0 10px}#note:empty{display:none}audio{width:min(100%,650px);margin:4px 0}.panes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}.panes>section{min-width:0;border:1px solid #d8e1ee;border-radius:10px;background:#fff;padding:0 14px;max-height:58dvh;overflow:auto}.panes>section:focus-visible{outline:3px solid #3261ae}#passage[hidden]+section{grid-column:1/-1}label{display:grid;gap:5px;padding:9px 0;border-bottom:1px solid #e3eaf4}label:last-child{border:0}select,input{width:100%;min-width:0;padding:6px;border:1px solid #a8b8d1;border-radius:6px;color:inherit;background:white}footer{display:flex;align-items:center;gap:10px;margin-top:10px}#status{margin:0;color:#215963}#prompts>button{margin:10px 0}button:not([type]){font-size:16px}
+@media(max-width:740px){header,main{padding:8px 12px}nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}nav button{flex:none}body{font-size:16px}.panes{grid-template-columns:1fr}.panes>section{max-height:none}.panes #passage{max-height:45dvh}}
+
+/* Compact worksheet layout */
+body{font-size:15px;line-height:1.37}
+header,main{padding:5px 10px}header{gap:10px}
+nav{gap:4px}nav button,footer button{padding:3px 7px;font-size:14px}
+h1{font-size:18px;margin:5px 0 3px}
+#note{margin:0 0 4px}
+audio{height:33px;margin:3px 0}
+.panes{gap:6px}.panes>section{padding:3px 7px;max-height:calc(100dvh - 150px)}
+.panes p{margin:2px 0 5px}
+label{padding:4px 0;gap:2px}
+select,input{padding:3px 5px;min-height:28px}
+footer{gap:6px;margin-top:4px}
+@media(max-width:740px){.panes>section{max-height:none}.panes #passage{max-height:45dvh}}
+
+
+/* Full-width tasks, with the section list on demand. */
+#section-picker{position:relative;z-index:10;flex:none;margin-left:auto}
+#section-picker summary{cursor:pointer;padding:2px 7px;border:1px solid #b8c7df;border-radius:5px;background:#fff;color:#293b82;font-size:13px;font-weight:600}
+#section-picker nav{position:absolute;top:100%;right:0;display:grid;gap:2px;min-width:175px;max-width:calc(100vw - 20px);max-height:65dvh;overflow:auto;padding:4px;background:#fff;border:1px solid #dce3f1;border-radius:6px;box-shadow:0 4px 12px #23304c26}
+#section-picker nav button{white-space:normal;text-align:left;padding:3px 6px}
+
+header,main{max-width:none;padding:2px 6px}
+header{min-height:30px;flex-wrap:wrap}
+h1{margin:2px 0;line-height:1.2}
+#note{margin:0 0 3px}
+.panes>section{max-height:calc(100dvh - 112px);padding:2px 6px}
+footer{margin-top:2px}
+@media(max-width:740px){.panes>section{max-height:none}.panes #passage{max-height:45dvh}}
+
+
+/* Keep each question and its available answers together. */
+.choice-question{min-width:0;margin:0;padding:6px 0 8px;border:0;border-bottom:1px solid #dde5f0}
+.choice-question legend{padding:0;color:#172b4c;font-size:17px;font-weight:650;line-height:1.35}
+.choice-options{display:flex;flex-wrap:wrap;gap:4px 7px;margin-top:4px;min-width:0}
+.choice-option{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 8px;margin:0;border:1px solid #bbcae0;border-radius:7px;background:#fff;color:#172b4c;font-size:16px;line-height:1.3;cursor:pointer;overflow-wrap:anywhere}
+.choice-option input{width:1em;min-height:0;padding:0;margin:0;flex:none;accent-color:#293b82}
+.choice-option:has(input:checked){border-color:#294b91;background:#e8f0ff;color:#183677}
+.choice-option:has(input:focus-visible){outline:2px solid #294b91;outline-offset:2px}
+.choice-option:has(input:disabled){cursor:default}
+
+header,main{padding:5px clamp(8px,1.6vw,20px)}
+main>h1{margin:4px 0 8px}
+.diagnostic-part{border-top:1px solid #bccce4;padding:8px 0 10px}
+.diagnostic-part>h2,.diagnostic-review h2{margin:0 0 5px;font-size:21px;line-height:1.25}
+.part-note{margin:0 0 5px;color:#465a78}
+.panes{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(8px,1.5vw,20px);align-items:start}
+.panes>section,.panes #passage{max-height:none;overflow:visible;padding:6px 10px}
+.part-text{font-size:20px;line-height:1.55}
+.panes .part-text p{margin:0 0 8px}
+.panes>section:only-child{grid-column:1/-1}
+.diagnostic-review{padding:8px 0 10px}
+.diagnostic-review p{margin:5px 0}
+#section-picker nav{max-height:65dvh;overflow:auto}
+@media(max-width:850px){.panes{grid-template-columns:minmax(0,1fr)}}
+</style><meta name="worksheet-layout" content="compact">
+</head><body>
+<header><a href="./?section=homework#homework">← Home</a><strong>Listening · Tasks 2 and 3–9</strong><details id="section-picker"><summary>Sections</summary><nav aria-label="Sections"></nav></details></header>
+<main><h1>Listening · Tasks 2 and 3–9</h1>
+<form><div id="worksheet"></div><section class="diagnostic-review" id="review"><h2 tabindex="-1">Review and send</h2><p id="progress"></p><button type="submit" id="submit">Send to your teacher</button><p id="status" role="status"></p></section></form>
+</main><script>
+const config={"id":"hw1223-listening23","title":"Listening · Tasks 2 and 3–9","label":"Homework · 23 декабря · Listening 2, 3–9","url":"https://lzxcmrlubhjfdhtqvqzt.supabase.co","key":"sb_publishable_PmyZRwzWne8lqprej4XJQA_XiujtjEI"};
+const sections=[{"title":"Listening · Task 2","audio":"https://altatiana7.github.io/Tatyana-English-Hub/katerina-ege-2027/audio/listening-variant-4.mp3","note":"In the recording, skip to the dialogue between Ryan and Ella about gyms after Task 1.","items":[["1. Ryan has been doing sport since he was six.",["True","False","Not stated"]],["2. It’s important for Ella that the gym is close to her place.",["True","False","Not stated"]],["3. Ryan prefers strength training to group workouts.",["True","False","Not stated"]],["4. It’s easy for Ella to find information online.",["True","False","Not stated"]],["5. Ryan has a younger sister.",["True","False","Not stated"]],["6. Ryan’s friend goes to the PowerHouse gym.",["True","False","Not stated"]],["7. Ryan suggests showing Ella the FitZone gym.",["True","False","Not stated"]]]},{"title":"Listening · Tasks 3–9","audio":"https://altatiana7.github.io/Tatyana-English-Hub/katerina-ege-2027/audio/listening-variant-4.mp3","note":"In the recording, skip to the interview about learning languages after Task 2.","items":[["3. What do we learn about the presenter at the beginning of the radio show?",["She runs the show every afternoon.","She has over ten years of experience.","She has learnt English with the ETL Co."]],["4. How old was the speaker when he started learning languages?",["2","6","19"]],["5. The speaker believes that learning French helped him to...",["develop in a positive way.","keep engaged with friends.","miss out on travel experience."]],["6. Before getting into teaching, the speaker worked as a...",["lawyer.","tour guide.","jazz musician."]],["7. According to the speaker, what prevents people from moving to another country?",["Age.","Desires.","Responsibilities."]],["8. What does the speaker NOT mention as a benefit of teaching online?",["Good salary.","Career opportunities.","Flexible working hours."]],["9. What would the speaker do differently if he could?",["Go to another country.","Invest into a community.","Start his own business."]]]}];
+const id=config.id, headers={apikey:config.key,Authorization:'Bearer '+config.key,'Content-Type':'application/json'};
+const form=document.querySelector('form'), nav=document.querySelector('nav'), worksheet=document.querySelector('#worksheet'), review=document.querySelector('#review'), status=document.querySelector('#status'), submit=document.querySelector('#submit'), progress=document.querySelector('#progress');
+let state={answers:{},current:0}, busy=false, remoteReady=false;
+try{state=JSON.parse(localStorage.getItem(id))||state}catch{}
+function save(){try{localStorage.setItem(id,JSON.stringify(state))}catch{}}
+function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
+function request(method,body){return fetch(config.url+'/rest/v1/rpc/'+method,{method:'POST',headers,body:JSON.stringify(body)})}
+async function send(){
+ if(busy||state.sent||!state.pending)return;
+ busy=true;render();
+ try{
+  const check=await request('get_arina_done',{});
+  const sent=check.ok&&(await check.json()).some(row=>row.test_id===id);
+  if(!sent){
+   const response=await request('submit_arina_homework',{p_test_id:id,p_test_title:config.label,p_score:0,p_max_score:14,p_answers:{responses:Object.fromEntries(Object.entries(state.answers).map(([key,value])=>{const [i,j]=key.split('-').map(Number);return [sections[i].title+' · '+sections[i].items[j][0],value]})),type:'teacher-review'},p_details:[]});
+   if(!response.ok)throw Error('Send failed');
+  }
+  state.sent=true;state.pending=false;save();
+ }catch{status.textContent='Saved on this device. Sending failed. Try again.'}
+ finally{busy=false;render()}
+}
+function go(i){
+ const target=i===sections.length?review:document.getElementById('part-'+i);
+ if(!target)return;
+ state.current=i;save();
+ target.querySelector('h2').focus({preventScroll:true});target.scrollIntoView({block:'start'});
+}
+function updateProgress(){
+ const total=sections.reduce((count,section)=>count+section.items.length,0);
+ progress.textContent=Object.keys(state.answers).length+' / '+total+' answered';
+}
+function render(){
+ const locked=state.sent||state.pending;
+ worksheet.querySelectorAll('input').forEach(input=>{input.disabled=locked});
+ updateProgress();
+ submit.hidden=!!state.sent;
+ submit.disabled=busy||(!state.pending&&!remoteReady);
+ submit.textContent=state.pending?'Retry sending':'Send to your teacher';
+ status.textContent=state.sent?'Sent to your teacher.':busy?'Sending…':state.pending?'Saved on this device. Retry sending to finish.':'';
+}
+function saveAnswer(key,value){
+ if(value.trim())state.answers[key]=value;else delete state.answers[key];
+ save();updateProgress();
+}
+sections.forEach((section,i)=>{
+ const part=node('section','');part.id='part-'+i;part.className='diagnostic-part';
+ const heading=node('h2',section.title);heading.tabIndex=-1;part.append(heading);
+ if(section.note){const note=node('p',section.note);note.className='part-note';part.append(note)}
+ if(section.audio){
+  const audio=node('audio','');audio.controls=true;audio.preload='none';audio.setAttribute('playsinline','');audio.src=section.audio;
+  audio.addEventListener('play',()=>worksheet.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause()}));
+  part.append(audio);
+ }
+ const panes=node('div','');panes.className='panes';
+ if(section.text||section.choices){
+  const passage=node('section','');passage.className='part-text';passage.setAttribute('aria-label','Text and options');
+  section.text?.forEach(text=>passage.append(node('p',text)));
+  section.choices?.forEach((text,k)=>passage.append(node('p',(k+1)+'. '+text)));
+  panes.append(passage);
+ }
+ const prompts=node('section','');prompts.setAttribute('aria-label','Questions');
+ section.items.forEach(([q,options],j)=>{
+  const key=i+'-'+j;
+  if(!options){
+   const field=node('label',q),input=node('input','');input.autocomplete='off';input.spellcheck=false;
+   input.value=state.answers[key]||'';input.addEventListener('input',()=>saveAnswer(key,input.value));
+   field.append(input);prompts.append(field);return;
+  }
+  const question=node('fieldset','');question.className='choice-question';
+  const choices=node('div','');choices.className='choice-options';
+  options.forEach(option=>{
+   const label=node('label','');label.className='choice-option';
+   const input=node('input','');input.type='radio';input.name=key;input.value=option;
+   input.checked=state.answers[key]===option;input.addEventListener('change',()=>saveAnswer(key,option));
+   label.append(input,node('span',option));choices.append(label);
+  });
+  question.append(node('legend',q),choices);prompts.append(question);
+ });
+ panes.append(prompts);part.append(panes);worksheet.append(part);
+});
+sections.concat({title:'Review and send'}).forEach((section,i)=>{const button=node('button',section.title);button.type='button';button.onclick=()=>go(i);nav.append(button)});
+form.onsubmit=e=>{
+ e.preventDefault();
+ if(state.sent||busy)return;
+ if(!state.pending){
+  const answered=Object.keys(state.answers).length,total=sections.reduce((n,s)=>n+s.items.length,0);
+  if(answered===0){status.textContent='Answer at least one question before sending.';return}
+  if(!confirm('Send '+answered+' of '+total+' answers? You cannot edit them afterwards.'))return;
+  state.pending=true;save();
+ }
+ send();
+};
+async function sync(){
+ if(state.pending){send();return}
+ if(!state.sent)try{const r=await request('get_arina_done',{});if(r.ok){state.sent=(await r.json()).some(row=>row.test_id===id);save()}}catch{}
+ remoteReady=true;render();
+}
+window.addEventListener('online',sync);render();sync();
+if(state.current>0)requestAnimationFrame(()=>go(state.current));
+</script><script>
+{
+ const picker=document.getElementById('section-picker');
+ const summary=picker.querySelector('summary');
+ picker.addEventListener('click',event=>{
+  if(event.composedPath().includes(picker.querySelector('nav'))){
+   picker.open=false;
+   if(picker.contains(document.activeElement)||document.activeElement===document.body)summary.focus();
+  }
+ });
+ picker.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&picker.open){picker.open=false;summary.focus()}
+ });
+ document.addEventListener('click',event=>{
+  if(picker.open&&!picker.contains(event.target))picker.open=false;
+ });
+}
+</script></body></html>

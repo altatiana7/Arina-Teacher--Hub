@@ -83,7 +83,40 @@ function card(list,gr){
  return '<article class="arSet '+(gr?'forms':'words')+'"><div class="arHead"><span class="arBadge">'+icon(gr?'pen':'book')+'</span><div><h2>'+title+'</h2><p>'+(gr?'Впиши форму слова':'Выбери слово по смыслу')+'</p></div><b>'+n+' / '+list.length+'</b></div>'+
  '<div class="arNums">'+cells+'</div>'+(next?'<button class="arStart" data-start="'+next+'">'+cta+icon('right')+'</button>':'<div class="arSent">'+icon('check')+cta+'</div>')+'</article>';
 }
+
+/* 23 December: reuse original task IDs and keep only work not yet submitted. */
+const wednesdayListeningId='hw1223-listening23';
+let wednesdayListeningSent=false;
+const wednesdayReading='w4l2-r11',wednesdaySpeaking='w4l2-iv-schools';
+function availableWednesday(){
+ const done=id=>complete(id)&&!w3Get(id).done?.pending;
+ const items=[
+   !wednesdayListeningSent&&['Listening','Tasks 2 & 3–9','data-ar19="wedListen"'],
+   !done(wednesdayReading)&&['Reading','Task 11 · 2 texts','data-variant="'+wednesdayReading+'"'],
+   ...[2,5].filter(n=>!window.arina19Sent('hw1220-e'+n)).map(n=>['Writing','Email '+n,'data-ar19="next" data-new-open="w" data-new-item="'+n+'"']),
+   !done(wednesdaySpeaking)&&['Speaking','Schools of the future','data-variant="'+wednesdaySpeaking+'"']
+ ].filter(Boolean);
+ return '<section id="homework-23-december" class="arExtraHomework arWednesday" aria-label="Homework for Wednesday 23 December"><div><small>WEDNESDAY · 23 DECEMBER</small><h2>Homework</h2><p>Только задания, которые ещё не сданы.</p></div><div class="arWedList">'+(items.length?items.map(([t,l,a])=>'<button type="button" '+a+'><b>'+t+'</b><span>'+l+'</span></button>').join(''):'<strong>✓ Всё сдано</strong>')+'</div></section>';
+}
+const topicsGroup=doc.getElementById('evG-topics');
+if(topicsGroup){
+ doc.querySelectorAll('.evItem[data-k="topics"],#evTabs [data-k="topics"]').forEach(b=>{for(const t of b.childNodes){if(t.nodeType===3&&t.textContent.trim()==='Темы')t.textContent='Topics'}});
+ const original=topicsGroup.querySelector('[data-edu-topic]');
+ const deckLink=doc.createElement('a');
+ deckLink.className='evEduTopic arTopicDeck';deckLink.href='education-30-days-cards.html';deckLink.textContent='Education · 30 Days Practice';
+ deckLink.setAttribute('aria-label','Education · 30 Days Practice · 60 question and answer cards');
+ if(original)original.after(deckLink);else topicsGroup.prepend(deckLink);
+}
+doc.head.insertAdjacentHTML('beforeend',`<style>
+.arTopicDeck{display:block;color:#215a45;text-decoration:none;padding:7px 10px;margin:4px 0 7px;border:1px solid #b5d7c8;border-radius:8px;line-height:1.24;background:#e6f4eb}
+.arWednesday{display:block!important;background:#f2f9f5!important;border:1px solid #c8ded1!important;padding:12px!important;margin:0 0 10px!important;border-radius:13px}
+.arWednesday h2{margin:0;color:#194e3f}.arWednesday p{margin:1px 0 7px;font-size:13px}.arWednesday small{font-weight:800;letter-spacing:.07em;color:#3a695b}
+.arWedList{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:7px}.arWednesday .arWedList button{width:100%;margin:0;text-align:left;min-height:54px}.arWedList span{display:block;font-size:12px;font-weight:500;line-height:1.25}
+.arWedList button[data-new-open]{background:#f8eef9;color:#602c64;border-color:#dbc4e0}.arWedList button[data-variant="w4l2-r11"]{background:#edf4fc;color:#244776;border-color:#bfd2e9}
+</style>`);
+
 const homework19={
+ wedListen:['Listening · Tasks 2 & 3–9','homework-23-listening.html'],
  next:['ЕГЭ · Продолжение','homework-19/next.html'],
  ege:['Практика ЕГЭ','homework-19/ege.html'],
  edu:['Education Revision','homework-19/education.html']
@@ -97,6 +130,7 @@ window.arina19Sync=()=>sync19??=(async()=>{
  try{
   const rows=await arinaFetchDone();
   if(!Array.isArray(rows))return;
+  wednesdayListeningSent=rows.some(row=>['hw1223-listening23','arina-diagnostic-listening-reading-2026-11'].includes(row?.test_id));
   for(const row of rows){
    const id=row?.test_id;
    if(!valid19.test(id))continue;
@@ -168,7 +202,7 @@ function paint(){
  }
  if(!body.classList.contains('deskOn'))return;
  const recent=freshCompleted();
- desk.innerHTML='<header class="arIntro arCurrentIntro"><div class="arKicker">'+icon('date')+'20 декабря'+'</div><h1>Домашняя работа</h1><div class="arProgress"><progress value="'+recent+'" max="8" aria-label="Сдано блоков и писем"></progress><span>Сдано <b>'+recent+' из 8</b></span></div></header>'+
+ desk.innerHTML=availableWednesday()+'<header class="arIntro arCurrentIntro"><div class="arKicker">'+icon('date')+'20 декабря'+'</div><h1>Домашняя работа</h1><div class="arProgress"><progress value="'+recent+'" max="8" aria-label="Сдано блоков и писем"></progress><span>Сдано <b>'+recent+' из 8</b></span></div></header>'+
  '<section class="arSets arNewSets" aria-label="Домашняя работа на 20 декабря">'+['g','v','w'].map(freshCard).join('')+'</section>'+
  '<section class="arExtraHomework" aria-label="Домашняя работа к 19 декабря"><b>К уроку 19 декабря</b>'+
  '<button type="button" data-ar19="ege">Практика ЕГЭ · '+(count19()?('сдано '+count19()+' из 25'):'25 вариантов')+'</button>'+
@@ -229,7 +263,10 @@ window.showArinaLessons=function(w=ACTIVE_WEEK){
 };
 
 window.addEventListener('load',()=>window.arina19Sync());
+window.addEventListener('focus',()=>{if(body.classList.contains('deskOn'))window.arina19Sync()});
 window.addEventListener('online',()=>window.arina19Sync());
 const q=new URLSearchParams(location.search);
-if(!q.has('section')&&!q.has('hw')&&!q.has('task')||q.get('assignment')==='1214')showArinaDesk();else paint();
+if(q.get('section')==='topics'){
+ showArinaDesk();evGo('topics');
+}else if(q.get('section')==='homework'||q.get('assignment')==='1214'||(!q.has('section')&&!q.has('hw')&&!q.has('task')))showArinaDesk();else paint();
 })();
