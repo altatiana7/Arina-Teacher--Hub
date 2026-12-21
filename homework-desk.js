@@ -92,9 +92,9 @@ function availableWednesday(){
  const done=id=>complete(id)&&!w3Get(id).done?.pending;
  const items=[
    !wednesdayListeningSent&&['Listening','Tasks 2 & 3–9','data-ar19="wedListen"'],
-   !done(wednesdayReading)&&['Reading','Task 11 · 2 texts','data-variant="'+wednesdayReading+'"'],
-   ...[2,5].filter(n=>!window.arina19Sent('hw1220-e'+n)).map(n=>['Writing','Email '+n,'data-ar19="next" data-new-open="w" data-new-item="'+n+'"']),
-   !done(wednesdaySpeaking)&&['Speaking','Schools of the future','data-variant="'+wednesdaySpeaking+'"']
+   !done(wednesdayReading)&&['Reading','Task 11 · 2 texts','data-ar-wed-task="read" data-variant="'+wednesdayReading+'"'],
+   ...[2,5].filter(n=>!window.arina19Sent('hw1220-e'+n)).map(n=>['Writing','Email '+n,'data-ar19="next" data-ar-wed-letter data-new-open="w" data-new-item="'+n+'"']),
+   !done(wednesdaySpeaking)&&['Speaking','Schools of the future','data-ar-wed-task="speak" data-variant="'+wednesdaySpeaking+'"']
  ].filter(Boolean);
  return '<section id="homework-23-december" class="arExtraHomework arWednesday" aria-label="Homework for Wednesday 23 December"><div><small>WEDNESDAY · 23 DECEMBER</small><h2>Homework</h2><p>Только задания, которые ещё не сданы.</p></div><div class="arWedList">'+(items.length?items.map(([t,l,a])=>'<button type="button" '+a+'><b>'+t+'</b><span>'+l+'</span></button>').join(''):'<strong>✓ Всё сдано</strong>')+'</div></section>';
 }
@@ -113,6 +113,22 @@ doc.head.insertAdjacentHTML('beforeend',`<style>
 .arWednesday h2{margin:0;color:#194e3f}.arWednesday p{margin:1px 0 7px;font-size:13px}.arWednesday small{font-weight:800;letter-spacing:.07em;color:#3a695b}
 .arWedList{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:7px}.arWednesday .arWedList button{width:100%;margin:0;text-align:left;min-height:54px}.arWedList span{display:block;font-size:12px;font-weight:500;line-height:1.25}
 .arWedList button[data-new-open]{background:#f8eef9;color:#602c64;border-color:#dbc4e0}.arWedList button[data-variant="w4l2-r11"]{background:#edf4fc;color:#244776;border-color:#bfd2e9}
+
+/* Wednesday Homework layout only: moderate widths and content-sized rows. */
+body.deskOn.evHomeOn .main:has(#homework-23-december,#ar19Frame){padding:8px clamp(8px,1vw,15px) 68px!important}
+body.deskOn #arDesk:has(#homework-23-december,#ar19Frame){max-width:1200px;margin:0 auto;gap:8px}
+#arDesk .arWednesday{padding:9px 10px!important;margin:0!important}
+#arDesk .arWednesday .arWedList{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:6px;max-width:1060px}
+#arDesk .arWednesday .arWedList button{padding:5px 8px;min-height:44px}
+#arDesk:has(#ar19Frame)>.arFresh{justify-self:start;padding:5px 10px;min-height:34px}
+#fullScreenPanel:has(#plRoot[data-ar-wed-task="read"]){overflow:auto!important}
+#fullScreenPanel:has(#plRoot[data-ar-wed-task="read"])>.content{height:auto;max-width:1120px!important}
+#plRoot[data-ar-wed-task="read"].plReadMaster.plWide{height:auto}
+#plRoot[data-ar-wed-task="read"].plReadMaster :is(.plCard,.rdGrid){flex:0 0 auto;align-items:start}
+#plRoot[data-ar-wed-task="read"].plReadMaster :is(.rdText,.rdQs){padding:8px 10px!important}
+#plRoot[data-ar-wed-task="read"].plReadMaster.plReadMatch .rdText p{max-width:78ch}
+#plRoot[data-ar-wed-task="speak"]{width:100%;max-width:960px;margin-inline:auto}
+@media(max-width:800px){body.deskOn.evHomeOn .main:has(#homework-23-december,#ar19Frame){padding-inline:7px!important}#plRoot[data-ar-wed-task="read"].plReadMaster.plWide .rdText{min-height:0}}
 </style>`);
 
 const homework19={
@@ -170,11 +186,11 @@ function freshCard(type){
  const cta=first<0?'Открыть сданное':writing?'Открыть письмо '+(first+1):'Открыть задание';
  return '<article class="arSet '+['forms','words','letters'][ix]+'"><div class="arHead"><span class="arBadge">'+icon(['pen','book','mail'][ix])+'</span><div><h2>'+title+'</h2><p>'+desc+'</p></div><b>'+n+' / 6</b></div><div class="arNums">'+qs+'</div><button type="button" class="arStart" data-ar19="next" data-new-open="'+type+'" data-new-item="'+(first<0?1:first+1)+'">'+cta+icon('right')+'</button></article>';
 }
-function show19(code,block,item){
+function show19(code,block,item,wed=false){
  if(!Object.hasOwn(homework19,code))return;
  const [name,url]=homework19[code];
  const frame=doc.createElement('iframe');
- frame.id='ar19Frame';frame.title=name;frame.src=url+(code==='ege'?'?v=submitted-status':code==='next'?'?'+new URLSearchParams({v:'20261220-cards',block:block||'g',item:item||'1'}):'');
+ frame.id='ar19Frame';frame.title=name;frame.src=url+(code==='ege'?'?v=submitted-status':code==='next'?'?'+new URLSearchParams({v:'20261220-cards',block:block||'g',item:item||'1',...(wed?{layout:'wed-compact'}:{})}):'');
  frame.style.cssText='display:block;width:100%;height:min(78vh,900px);min-height:360px;background:#fdfcf8;border:1px solid #caddd3;border-radius:12px';
  const back=doc.createElement('button');
  back.type='button';back.className='arFresh';back.textContent='← К домашке';
@@ -225,8 +241,8 @@ desk.addEventListener('toggle',e=>{
 },true);
 desk.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.ar19)show19(b.dataset.ar19,b.dataset.newOpen,b.dataset.newItem);
- else if(b.dataset.variant||b.dataset.start)openW3Task(b.dataset.variant||b.dataset.start);
+ if(b.dataset.ar19)show19(b.dataset.ar19,b.dataset.newOpen,b.dataset.newItem,b.hasAttribute('data-ar-wed-letter'));
+ else if(b.dataset.variant||b.dataset.start){openW3Task(b.dataset.variant||b.dataset.start);if(b.dataset.arWedTask){const player=doc.getElementById('plRoot');if(player)player.dataset.arWedTask=b.dataset.arWedTask;}}
 
  else if(b.hasAttribute('data-archive'))openPastHomework();
  else if(b.dataset.date)openHwBoard(b.dataset.date);
