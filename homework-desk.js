@@ -115,7 +115,7 @@ doc.head.insertAdjacentHTML('beforeend',`<style>
 .arWedList button[data-new-open]{background:#f8eef9;color:#602c64;border-color:#dbc4e0}.arWedList button[data-variant="w4l2-r11"]{background:#edf4fc;color:#244776;border-color:#bfd2e9}
 
 /* Wednesday Homework layout only: moderate widths and content-sized rows. */
-body.deskOn.evHomeOn .main:has(#homework-23-december,#ar19Frame){padding:8px clamp(8px,1vw,15px) 68px!important}
+body.deskOn.evHomeOn .main:has(#homework-23-december,#ar19Frame){padding:8px clamp(8px,1vw,15px) 6px!important}
 body.deskOn #arDesk:has(#homework-23-december,#ar19Frame){max-width:1200px;margin:0 auto;gap:8px}
 #arDesk .arWednesday{padding:9px 10px!important;margin:0!important}
 #arDesk .arWednesday .arWedList{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:6px;max-width:1060px}
@@ -128,7 +128,7 @@ body.deskOn #arDesk:has(#homework-23-december,#ar19Frame){max-width:1200px;margi
 #plRoot[data-ar-wed-task="read"].plReadMaster :is(.rdText,.rdQs){padding:8px 10px!important}
 #plRoot[data-ar-wed-task="read"].plReadMaster.plReadMatch .rdText p{max-width:78ch}
 #plRoot[data-ar-wed-task="speak"]{width:100%;max-width:960px;margin-inline:auto}
-@media(max-width:800px){body.deskOn.evHomeOn .main:has(#homework-23-december,#ar19Frame){padding-inline:7px!important}#plRoot[data-ar-wed-task="read"].plReadMaster.plWide .rdText{min-height:0}}
+@media(max-width:800px){body.deskOn.evHomeOn .main:has(#homework-23-december,#ar19Frame){padding:8px 7px calc(54px + env(safe-area-inset-bottom))!important}#plRoot[data-ar-wed-task="read"].plReadMaster.plWide .rdText{min-height:0}}
 </style>`);
 
 const homework19={
@@ -192,6 +192,23 @@ function show19(code,block,item,wed=false){
  const frame=doc.createElement('iframe');
  frame.id='ar19Frame';frame.title=name;frame.src=url+(code==='ege'?'?v=submitted-status':code==='next'?'?'+new URLSearchParams({v:'20261220-cards',block:block||'g',item:item||'1',...(wed?{layout:'wed-compact'}:{})}):'');
  frame.style.cssText='display:block;width:100%;height:min(78vh,900px);min-height:360px;background:#fdfcf8;border:1px solid #caddd3;border-radius:12px';
+ if(wed||code==='wedListen'){
+  frame.style.minHeight='0';
+  frame.addEventListener('load',()=>{
+   try{
+    const child=frame.contentDocument, target=child.querySelector('main');
+    if(!target)return;
+    const fit=()=>{if(!frame.isConnected){observer.disconnect();return}
+     const end=target.getBoundingClientRect().bottom+child.defaultView.scrollY;
+     if(end>0){
+      const visible=Math.max(230,innerHeight-Math.max(12,frame.getBoundingClientRect().top)-(innerWidth<=800?56:8));
+      frame.style.height=Math.ceil(code==='wedListen'?Math.min(end+2,visible):end+2)+'px';
+     }
+    };
+    const observer=new ResizeObserver(fit);observer.observe(target);observer.observe(desk);fit();
+   }catch{/* Existing usable iframe size is retained if content cannot be measured. */}
+  },{once:true});
+ }
  const back=doc.createElement('button');
  back.type='button';back.className='arFresh';back.textContent='← К домашке';
  back.onclick=()=>{desk.replaceChildren();paint();(block?desk.querySelector('.arStart[data-new-open="'+block+'"]'):desk.querySelector('[data-ar19="'+code+'"]'))?.focus()};

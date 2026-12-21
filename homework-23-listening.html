@@ -61,10 +61,33 @@ main>h1{margin:4px 0 8px}
 /* Compact Homework: preserve reading measure without oversized task rows. */
 header,main{max-width:1120px;padding-inline:clamp(7px,1.15vw,13px)}
 .choice-question{max-width:100%;min-width:0}
+/* One listening section at a time; the same audio keeps playing on switch. */
+body{font-size:14px;line-height:1.28}
+.listen-chrome{position:sticky;top:0;z-index:10;background:#f3f6fb;border-bottom:1px solid #d8e1ee}
+header,main{max-width:1120px;padding:4px 8px}
+header{min-height:0;gap:4px 10px;justify-content:space-between}
+header>a{font-size:13px}header strong{font-size:14px}
+.listen-tools{max-width:1120px;margin:auto;padding:2px 8px 4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.listen-tools audio{width:min(100%,360px);height:31px;margin:0}
+.listen-tools nav{padding:0;overflow:visible;flex-wrap:wrap}
+.listen-tools nav button{min-height:29px;font-size:13px;border-radius:6px}
+.diagnostic-part,.diagnostic-review{border:0;padding:2px 0 3px}
+.diagnostic-part>h2,.diagnostic-review h2{font-size:16px;margin:0 0 2px}
+.part-note{font-size:13px;margin:0 0 2px}
+.panes>section{border:0;border-radius:6px;padding:2px 6px;max-height:none;overflow:visible}
+.choice-question{padding:1px 0 3px}
+.choice-question legend{font-size:14px;font-weight:650;line-height:1.2}
+.choice-options{gap:2px 5px;margin-top:1px}
+.choice-option{border:1px solid #c1cde0!important;min-height:22px;padding:1px 6px;font-size:13px;line-height:1.2}
+.choice-option:has(input:checked){border-color:#294b91!important}
+[hidden]{display:none!important}
+#submit{font-size:14px;padding:5px 8px}
+@media(max-width:650px){header strong{display:none}.listen-tools{gap:3px}.listen-tools nav button{min-height:33px}.choice-option{min-height:30px;font-size:14px}.choice-question legend{font-size:14px}}
 </style><meta name="worksheet-layout" content="compact">
 </head><body>
-<header><a href="./?section=homework#homework">← Home</a><strong>Listening · Tasks 2 and 3–9</strong><details id="section-picker"><summary>Sections</summary><nav aria-label="Sections"></nav></details></header>
-<main><h1>Listening · Tasks 2 and 3–9</h1>
+<div class="listen-chrome"><header><a href="./?section=homework#homework">← Home</a><strong>Listening · Tasks 2 and 3–9</strong></header>
+<div class="listen-tools"><audio id="track" controls preload="metadata" playsinline aria-label="Listening recording"></audio><nav aria-label="Listening sections"></nav></div></div>
+<main>
 <form><div id="worksheet"></div><section class="diagnostic-review" id="review"><h2 tabindex="-1">Review and send</h2><p id="progress"></p><button type="submit" id="submit">Send to your teacher</button><p id="status" role="status"></p></section></form>
 </main><script>
 const config={"id":"hw1223-listening23","title":"Listening · Tasks 2 and 3–9","label":"Homework · 23 декабря · Listening 2, 3–9","url":"https://lzxcmrlubhjfdhtqvqzt.supabase.co","key":"sb_publishable_PmyZRwzWne8lqprej4XJQA_XiujtjEI"};
@@ -90,11 +113,14 @@ async function send(){
  }catch{status.textContent='Saved on this device. Sending failed. Try again.'}
  finally{busy=false;render()}
 }
-function go(i){
+function go(i,focus=true){
  const target=i===sections.length?review:document.getElementById('part-'+i);
  if(!target)return;
+ for(const part of worksheet.children)part.hidden=part!==target;
+ review.hidden=review!==target;
+ [...nav.children].forEach((b,j)=>j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
  state.current=i;save();
- target.querySelector('h2').focus({preventScroll:true});target.scrollIntoView({block:'start'});
+ if(focus){target.querySelector('h2').focus({preventScroll:true});window.scrollTo(0,0);}
 }
 function updateProgress(){
  const total=sections.reduce((count,section)=>count+section.items.length,0);
@@ -117,11 +143,7 @@ sections.forEach((section,i)=>{
  const part=node('section','');part.id='part-'+i;part.className='diagnostic-part';
  const heading=node('h2',section.title);heading.tabIndex=-1;part.append(heading);
  if(section.note){const note=node('p',section.note);note.className='part-note';part.append(note)}
- if(section.audio){
-  const audio=node('audio','');audio.controls=true;audio.preload='none';audio.setAttribute('playsinline','');audio.src=section.audio;
-  audio.addEventListener('play',()=>worksheet.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause()}));
-  part.append(audio);
- }
+
  const panes=node('div','');panes.className='panes';
  if(section.text||section.choices){
   const passage=node('section','');passage.className='part-text';passage.setAttribute('aria-label','Text and options');
@@ -149,7 +171,8 @@ sections.forEach((section,i)=>{
  });
  panes.append(prompts);part.append(panes);worksheet.append(part);
 });
-sections.concat({title:'Review and send'}).forEach((section,i)=>{const button=node('button',section.title);button.type='button';button.onclick=()=>go(i);nav.append(button)});
+document.getElementById('track').src=sections[0].audio;
+['Task 2','Tasks 3–9','Review & send'].forEach((title,i)=>{const button=node('button',title);button.type='button';button.onclick=()=>go(i);nav.append(button)});
 form.onsubmit=e=>{
  e.preventDefault();
  if(state.sent||busy)return;
@@ -167,22 +190,5 @@ async function sync(){
  remoteReady=true;render();
 }
 window.addEventListener('online',sync);render();sync();
-if(state.current>0)requestAnimationFrame(()=>go(state.current));
-</script><script>
-{
- const picker=document.getElementById('section-picker');
- const summary=picker.querySelector('summary');
- picker.addEventListener('click',event=>{
-  if(event.composedPath().includes(picker.querySelector('nav'))){
-   picker.open=false;
-   if(picker.contains(document.activeElement)||document.activeElement===document.body)summary.focus();
-  }
- });
- picker.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&picker.open){picker.open=false;summary.focus()}
- });
- document.addEventListener('click',event=>{
-  if(picker.open&&!picker.contains(event.target))picker.open=false;
- });
-}
+go(Number.isInteger(state.current)&&state.current>=0&&state.current<=sections.length?state.current:0,false);
 </script></body></html>
