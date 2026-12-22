@@ -144,6 +144,8 @@ if(typeof W3_TASKS!=='undefined'){
 }
 
 window.ARINA_HW_LIST=[
+ /* 21 декабря: задания на среду отображаются отдельным блоком homework-desk.js. Здесь регистрация для общей сводки учителя. */
+ {"given":"2026-12-21","managedBy":"homework-desk","tasks":[["hw1223-listening23","Listening · задания 2 и 3–9","auto"],["w4l2-r11","Reading · задание 11 · два текста","auto"],["hw1220-e2","Writing · письмо 37 №2","write"],["hw1220-e5","Writing · письмо 37 №5","write"],["w4l2-iv-schools","Speaking · Schools of the future","speak"]]},
  {"given":"2026-12-14","tasks":[["hw1214-g1","Грамматика · Вариант 1","write"],["hw1214-g2","Грамматика · Вариант 2","write"],["hw1214-g3","Грамматика · Вариант 3","write"],["hw1214-g4","Грамматика · Вариант 4","write"],["hw1214-g5","Грамматика · Вариант 5","write"],["hw1214-g6","Грамматика · Вариант 6","write"],["hw1214-g7","Грамматика · Вариант 7","write"],["hw1214-g8","Грамматика · Вариант 8","write"],["hw1214-g9","Грамматика · Вариант 9","write"],["hw1214-g10","Грамматика · Вариант 10","write"],["hw1214-v1","Лексика · Вариант 1","write"],["hw1214-v2","Лексика · Вариант 2","write"],["hw1214-v3","Лексика · Вариант 3","write"],["hw1214-v4","Лексика · Вариант 4","write"],["hw1214-v5","Лексика · Вариант 5","write"],["hw1214-v6","Лексика · Вариант 6","write"],["hw1214-v7","Лексика · Вариант 7","write"],["hw1214-v8","Лексика · Вариант 8","write"],["hw1214-v9","Лексика · Вариант 9","write"],["hw1214-v10","Лексика · Вариант 10","write"]]},
  {"given":"2026-12-11","tasks":[["hw1211-edu-boston-wf","Education · Словообразование · Boston Public Library","auto"],["hw1211-edu-sam37","Education · Письмо 37 · Work or study","write"]]},
  {"given": "2026-12-07", "tasks": [["hw1209-revision-1", "Revision · Mixed Tenses", "auto"], ["hw1209-revision-2", "Revision · Comparatives, plurals, Passive", "auto"], ["hw1209-revision-3", "Revision · Word Formation", "auto"], ["hw1209-revision-4", "Revision · Vocabulary", "auto"]]},
@@ -204,7 +206,7 @@ window.ARINA_HW_LIST=[
 
 /* готовый расчёт: каждая домашка с датой урока и сроком, новые сверху */
 window.arinaHwBatches=function(){
- return (window.ARINA_HW_LIST||[]).map(function(b){var les=lessonOnOrBefore(b.given),due=nextLessonAfter(les);
+ return (window.ARINA_HW_LIST||[]).filter(function(b){return b.managedBy!=='homework-desk'}).map(function(b){var les=lessonOnOrBefore(b.given),due=nextLessonAfter(les);
   return {given:b.given,lesson:iso(les),due:iso(due),tasks:b.tasks.map(function(t){return {id:t[0],title:t[1],kind:t[2]||'auto'}})}})
   .sort(function(a,b){return a.given<b.given?1:-1});
 };
