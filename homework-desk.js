@@ -97,7 +97,7 @@ function availableWednesday(){
    ...[2,5].filter(n=>!window.arina19Sent('hw1220-e'+n)).map(n=>['Writing','Email '+n,'data-ar19="next" data-ar-wed-letter data-new-open="w" data-new-item="'+n+'"']),
    !done(wednesdaySpeaking)&&['Speaking','Schools of the future','data-ar-wed-task="speak" data-variant="'+wednesdaySpeaking+'"']
  ].filter(Boolean);
- return '<section id="homework-23-december" class="arExtraHomework arWednesday" aria-label="Homework for Wednesday 23 December"><div class="arWedHead"><div><small>WEDNESDAY · 23 DECEMBER</small><h2>Homework</h2><p>Только задания, которые ещё не сданы.</p></div><a class="arTopicsShortcut" href="'+educationCards+'"><span>TOPICS · FLASHCARDS</span><strong>Education · 30 Days Practice</strong></a></div><div class="arWedList">'+(items.length?items.map(([t,l,a])=>'<button type="button" '+a+'><b>'+t+'</b><span>'+l+'</span></button>').join(''):'<strong>✓ Всё сдано</strong>')+'</div></section>';
+ return '<section id="homework-23-december" class="arExtraHomework arWednesday" aria-label="Homework for Wednesday 23 December"><div class="arWedHead"><div><small>WEDNESDAY · 23 DECEMBER</small><h2>Homework</h2><p>Только задания, которые ещё не сданы.</p></div><a class="arTopicsShortcut" href="'+educationCards+'"><span>TOPICS · FLASHCARDS</span><strong>Education · 30 Days Practice</strong></a><a class="arTopicsShortcut arCompareShortcut" href="https://altatiana7.github.io/Tatyana-English-Hub/ege-trainers/task4-compare.html?v=20261226-speed" target="_blank" rel="noopener"><span>SPEAKING · TASK 4</span><strong>Compare Photos · Speed Game</strong><span>Advantages / Disadvantages · 20 sec</span></a></div><div class="arWedList">'+(items.length?items.map(([t,l,a])=>'<button type="button" '+a+'><b>'+t+'</b><span>'+l+'</span></button>').join(''):'<strong>✓ Всё сдано</strong>')+'</div></section>';
 }
 const topicsGroup=doc.getElementById('evG-topics');
 if(topicsGroup){
@@ -119,7 +119,7 @@ doc.head.insertAdjacentHTML('beforeend',`<style>
 .arWedHead{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:4px}
 .arTopicsShortcut{display:block;flex:0 1 auto;padding:5px 10px;border:1px solid #86b69f;border-radius:8px;background:#dcefe5;color:#164635;text-decoration:none;line-height:1.2}
 .arTopicsShortcut span,.arTopicsShortcut strong{display:block}.arTopicsShortcut span{font-size:10px;font-weight:750;letter-spacing:.065em;margin-bottom:2px}.arTopicsShortcut strong{font-size:13px;font-weight:750}
-.arTopicsShortcut:hover{background:#cce9d9}.arTopicsShortcut:focus-visible{outline:2px solid #1e6e52;outline-offset:2px}
+.arCompareShortcut{background:#edf3ff;color:#244776;border-color:#a9c1e0;min-height:44px}.arCompareShortcut:hover{background:#dce9fb}.arCompareShortcut span:last-child{letter-spacing:0;font-size:11px;margin:3px 0 0}.arTopicsShortcut:hover{background:#cce9d9}.arTopicsShortcut:focus-visible{outline:2px solid #1e6e52;outline-offset:2px}
 @media(max-width:800px){#evTabs button[data-k="topics"]{background:#dcefe5;color:#174a39;font-weight:800;border-radius:8px}#evTabs button[data-k="topics"].on{background:#c9e8d8}}
 @media(max-width:540px){.arWedHead{align-items:flex-start;flex-wrap:wrap}.arTopicsShortcut{margin-bottom:3px}}
 .arTopicDeck{display:block;color:#215a45;text-decoration:none;padding:7px 10px;margin:4px 0 7px;border:1px solid #b5d7c8;border-radius:8px;line-height:1.24;background:#e6f4eb}
