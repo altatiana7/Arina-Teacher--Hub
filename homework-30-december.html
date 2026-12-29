@@ -192,5 +192,6 @@ function addRecordingSend(row,blob,name){
 }
 
 readRender();gaps('grammar');gaps('formation');cp();go(7);
+const routeParams=new URLSearchParams(location.search);if(routeParams.has('stage')&&/^[0-6]$/.test(routeParams.get('stage'))){const st=Number(routeParams.get('stage')),it=Math.max(0,Number(routeParams.get('item')||'1')-1);if(Number.isInteger(it))cardClick({target:{closest:()=>({dataset:{cardStage:String(st),cardItem:String(Math.min(it,[4,5,4,1,0,4,0][st]))}})}});}
 if(connected())parent.arina19Sync().then(refreshSubmit).catch(()=>{});
 </script></body></html>
