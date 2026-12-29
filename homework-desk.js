@@ -146,11 +146,33 @@ body.deskOn #arDesk:has(#homework-23-december,#ar19Frame){max-width:1200px;margi
 </style>`);
 
 const homework19={
+ dec30:['Homework · Work & Careers · 30 December','homework-30-december.html?v=20261230'],
  wedListen:['Listening · Tasks 2 & 3–9','homework-23-listening.html'],
  next:['ЕГЭ · Продолжение','homework-19/next.html'],
  ege:['Практика ЕГЭ','homework-19/ege.html'],
  edu:['Education Revision','homework-19/education.html']
 };
+/* 30 December: isolated assignment identifiers; the existing submission RPC and historical records stay unchanged. */
+const dec30Ids=['hw1230-r','hw1230-g','hw1230-wf','hw1230-e1','hw1230-e2','hw1230-essay','hw1230-iv19','hw1230-iv33','hw1230-iv26','hw1230-iv10','hw1230-iv16','hw1230-photo'];
+const dec30Sent=new Set(),dec30Sending=new Set();
+window.arina30Sent=id=>dec30Ids.includes(id)&&dec30Sent.has(id);
+window.arina30Submit=async(payload)=>{
+ const id=payload?.test_id;
+ if(!dec30Ids.includes(id))throw Error('Unknown assignment');
+ await window.arina19Sync();
+ if(dec30Sent.has(id))return true;
+ if(dec30Sending.has(id))throw Error('Already sending');
+ dec30Sending.add(id);
+ try{
+  const result=await saveArinaHomework(payload);
+  if(result==null||result===false||result.error||result.success===false||result.ok===false)throw Error('Unconfirmed');
+  dec30Sent.add(id);return true;
+ }finally{dec30Sending.delete(id)}
+};
+function december30Card(){
+ const n=dec30Ids.filter(id=>dec30Sent.has(id)).length;
+ return '<section id="homework-30-december" class="arExtraHomework arWednesday" aria-label="Homework for 30 December"><div class="arWedHead"><div><small>WEDNESDAY · 30 DECEMBER</small><h2>Homework · Work &amp; Careers</h2><p>Reading · Grammar · Word formation · 2 emails · Essay · 5 interviews · Photo comparison</p></div><b>Сдано '+n+' из 12</b></div><div class="arWedList"><button type="button" class="arStart" data-ar19="dec30"><b>Открыть домашнюю работу →</b><span>Все задания · 30 декабря</span></button></div></section>';
+}
 const valid19=/^(?:hw1216-(?:g(?:1[1-9]|20)|wf(?:[1-9]|10)|v1[1-5])|hw1220-(?:r[gwv]|n[gv]|e[1-6]))$/;
 const sending19=new Set();
 const server19=new Set();
@@ -163,6 +185,7 @@ window.arina19Sync=()=>sync19??=(async()=>{
   wednesdayListeningSent=rows.some(row=>['hw1223-listening23','arina-diagnostic-listening-reading-2026-11'].includes(row?.test_id));
   for(const row of rows){
    const id=row?.test_id;
+   if(dec30Ids.includes(id)&&Array.isArray(row.details)&&row.details.some(d=>String(d?.chosen??'').trim()&&String(d.chosen).trim()!=='—'))dec30Sent.add(id);
    if(!valid19.test(id))continue;
    if(Array.isArray(row.details)&&row.details.length&&row.details.every(d=>!String(d?.chosen??'').trim()||String(d.chosen).trim()==='—'))continue;
    server19.add(id);
@@ -204,7 +227,7 @@ function show19(code,block,item,wed=false){
  if(!Object.hasOwn(homework19,code))return;
  const [name,url]=homework19[code];
  const frame=doc.createElement('iframe');
- frame.id='ar19Frame';frame.title=name;frame.src=url+(code==='ege'?'?v=submitted-status':code==='next'?'?'+new URLSearchParams({v:'20261220-cards',block:block||'g',item:item||'1',...(wed?{layout:'wed-compact'}:{})}):'');
+ frame.id='ar19Frame';frame.title=name;if(code==='dec30')frame.allow='microphone';frame.src=url+(code==='ege'?'?v=submitted-status':code==='next'?'?'+new URLSearchParams({v:'20261220-cards',block:block||'g',item:item||'1',...(wed?{layout:'wed-compact'}:{})}):'');
  frame.style.cssText='display:block;width:100%;height:min(78vh,900px);min-height:360px;background:#fdfcf8;border:1px solid #caddd3;border-radius:12px';
  if(wed||code==='wedListen'){
   frame.style.minHeight='0';
@@ -249,7 +272,7 @@ function paint(){
  }
  if(!body.classList.contains('deskOn'))return;
  const recent=freshCompleted();
- desk.innerHTML=availableWednesday()+'<header class="arIntro arCurrentIntro"><div class="arKicker">'+icon('date')+'20 декабря'+'</div><h1>Домашняя работа</h1><div class="arProgress"><progress value="'+recent+'" max="8" aria-label="Сдано блоков и писем"></progress><span>Сдано <b>'+recent+' из 8</b></span></div></header>'+
+ desk.innerHTML=december30Card()+availableWednesday()+'<header class="arIntro arCurrentIntro"><div class="arKicker">'+icon('date')+'20 декабря'+'</div><h1>Домашняя работа</h1><div class="arProgress"><progress value="'+recent+'" max="8" aria-label="Сдано блоков и писем"></progress><span>Сдано <b>'+recent+' из 8</b></span></div></header>'+
  '<section class="arSets arNewSets" aria-label="Домашняя работа на 20 декабря">'+['g','v','w'].map(freshCard).join('')+'</section>'+
  '<section class="arExtraHomework" aria-label="Домашняя работа к 19 декабря"><b>К уроку 19 декабря</b>'+
  '<button type="button" data-ar19="ege">Практика ЕГЭ · '+(count19()?('сдано '+count19()+' из 25'):'25 вариантов')+'</button>'+
@@ -316,4 +339,5 @@ const q=new URLSearchParams(location.search);
 if(q.get('section')==='topics'){
  showArinaDesk();evGo('topics');
 }else if(q.get('section')==='homework'||q.get('assignment')==='1214'||(!q.has('section')&&!q.has('hw')&&!q.has('task')))showArinaDesk();else paint();
+if(q.get('assignment')==='1230'){showArinaDesk();show19('dec30');}
 })();
