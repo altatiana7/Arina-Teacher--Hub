@@ -144,25 +144,31 @@ body.deskOn #arDesk:has(#homework-23-december,#ar19Frame){max-width:1200px;margi
 #plRoot[data-ar-wed-task="speak"]{width:100%;max-width:960px;margin-inline:auto}
 @media(max-width:800px){body.deskOn.evHomeOn .main:has(#homework-23-december,#ar19Frame){padding:8px 7px calc(54px + env(safe-area-inset-bottom))!important}#plRoot[data-ar-wed-task="read"].plReadMaster.plWide .rdText{min-height:0}}
 
-/* Current homework: three main cards + four compact speaking/reading cards. */
-#arDesk .ar30Sets{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:stretch}
-#arDesk .ar30Sets>.arSet{grid-column:span 4;min-width:0;margin:0;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:7px}
-#arDesk .ar30Sets>.arSet:nth-child(n+4){grid-column:span 3}
-#arDesk .ar30Sets .arHead{min-width:0;gap:7px;align-items:start}
-#arDesk .ar30Sets .arHead h2{font-size:clamp(16px,1.55vw,22px);line-height:1.13;overflow-wrap:normal}
-#arDesk .ar30Sets .arHead p{font-size:12px;line-height:1.25}
-#arDesk .ar30Sets .arHead>b{font-size:13px;white-space:nowrap}
-#arDesk .ar30Sets .ar30Nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-#arDesk .ar30Sets .ar30N2{grid-template-columns:repeat(2,minmax(0,1fr))}
-#arDesk .ar30Sets .ar30N1{grid-template-columns:1fr}
-#arDesk .ar30Sets .arCell{min-width:0;min-height:36px;font-size:16px;padding:4px 8px}
-#arDesk .ar30Sets .arStart{min-height:37px;font-size:13px;padding:6px;white-space:normal}
-#arDesk .ar30Previous{padding:0;margin-top:3px;border-radius:12px}
-#arDesk .ar30Previous>summary{min-height:43px;background:#dfece4;border-radius:10px;color:#184b3d;cursor:pointer;font-size:15px;font-weight:750;padding:9px 13px}
-#arDesk .ar30PreviousContent{display:grid;gap:9px;padding:9px}
-@media(max-width:1050px){#arDesk .ar30Sets>.arSet:nth-child(n){grid-column:span 4}}
-@media(max-width:760px){#arDesk .ar30Sets>.arSet:nth-child(n){grid-column:span 6}}
-@media(max-width:450px){#arDesk .ar30Sets>.arSet:nth-child(n){grid-column:span 12}}
+/* 30 December: scoped compact dashboard. The legacy arNewSets CSS is injected later,
+   so explicit specificity and priority prevent the 12-column grid from collapsing. */
+body.deskOn #arDesk .ar30Sets.arNewSets{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:8px!important;align-items:stretch;width:100%;margin:0!important}
+body.deskOn #arDesk .ar30Sets.arNewSets>.arSet{grid-column:span 4!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;padding:9px!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:6px!important}
+body.deskOn #arDesk .ar30Sets.arNewSets>.arSet:nth-child(n+4){grid-column:span 3!important}
+body.deskOn #arDesk .ar30Sets .arHead{display:grid!important;grid-template-columns:30px minmax(0,1fr) auto!important;gap:6px!important;min-width:0;align-items:start!important;margin:0!important}
+body.deskOn #arDesk .ar30Sets .arBadge{width:30px!important;height:30px!important;border-radius:8px!important}
+body.deskOn #arDesk .ar30Sets .arHead h2{font-size:clamp(15px,1.3vw,19px)!important;line-height:1.16!important;margin:0!important;overflow-wrap:normal}
+body.deskOn #arDesk .ar30Sets .arHead p{font-size:12px!important;line-height:1.25!important;margin:2px 0 0!important}
+body.deskOn #arDesk .ar30Sets .arHead>b{font-size:12px!important;white-space:nowrap;line-height:1.3}
+body.deskOn #arDesk .ar30Sets .ar30Nums{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:0!important}
+body.deskOn #arDesk .ar30Sets .ar30N2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.deskOn #arDesk .ar30Sets .ar30N1{grid-template-columns:1fr!important}
+body.deskOn #arDesk .ar30Sets .arCell{min-width:0!important;min-height:0!important;height:33px!important;line-height:1!important;font-size:15px!important;padding:4px 6px!important;margin:0!important;border-radius:7px!important}
+body.deskOn #arDesk .ar30Sets .arStart{height:34px!important;min-height:0!important;font-size:13px!important;padding:5px 8px!important;white-space:normal;margin:0!important;border-radius:7px!important}
+body.deskOn #arDesk #homework-30-december.arCurrentIntro{min-height:78px!important;padding:9px 16px!important;margin:0!important;gap:2px!important}
+body.deskOn #arDesk #homework-30-december h1{font-size:clamp(19px,2vw,25px)!important;margin:1px 0 3px!important;line-height:1.15!important}
+body.deskOn #arDesk #homework-30-december .arKicker{font-size:12px!important;margin:0!important}
+body.deskOn #arDesk #homework-30-december .arProgress{font-size:13px!important;margin:0!important}
+#arDesk .ar30Previous{padding:0!important;margin-top:3px!important;border-radius:10px}
+#arDesk .ar30Previous>summary{min-height:36px!important;background:#dfece4;border-radius:9px;color:#184b3d;cursor:pointer;font-size:14px!important;font-weight:750;padding:7px 12px!important}
+#arDesk .ar30PreviousContent{display:grid;gap:8px;padding:8px}
+@media(max-width:1050px){body.deskOn #arDesk .ar30Sets.arNewSets>.arSet:nth-child(n){grid-column:span 4!important}}
+@media(max-width:760px){body.deskOn #arDesk .ar30Sets.arNewSets>.arSet:nth-child(n){grid-column:span 6!important}}
+@media(max-width:450px){body.deskOn #arDesk .ar30Sets.arNewSets>.arSet:nth-child(n){grid-column:span 12!important}body.deskOn #arDesk .ar30Sets .arCell{height:38px!important}}
 </style>`);
 
 const homework19={
