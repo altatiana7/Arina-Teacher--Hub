@@ -143,10 +143,30 @@ body.deskOn #arDesk:has(#homework-23-december,#ar19Frame){max-width:1200px;margi
 #plRoot[data-ar-wed-task="read"].plReadMaster.plReadMatch .rdText p{max-width:78ch}
 #plRoot[data-ar-wed-task="speak"]{width:100%;max-width:960px;margin-inline:auto}
 @media(max-width:800px){body.deskOn.evHomeOn .main:has(#homework-23-december,#ar19Frame){padding:8px 7px calc(54px + env(safe-area-inset-bottom))!important}#plRoot[data-ar-wed-task="read"].plReadMaster.plWide .rdText{min-height:0}}
+
+/* Current homework: three main cards + four compact speaking/reading cards. */
+#arDesk .ar30Sets{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:stretch}
+#arDesk .ar30Sets>.arSet{grid-column:span 4;min-width:0;margin:0;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:7px}
+#arDesk .ar30Sets>.arSet:nth-child(n+4){grid-column:span 3}
+#arDesk .ar30Sets .arHead{min-width:0;gap:7px;align-items:start}
+#arDesk .ar30Sets .arHead h2{font-size:clamp(16px,1.55vw,22px);line-height:1.13;overflow-wrap:normal}
+#arDesk .ar30Sets .arHead p{font-size:12px;line-height:1.25}
+#arDesk .ar30Sets .arHead>b{font-size:13px;white-space:nowrap}
+#arDesk .ar30Sets .ar30Nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#arDesk .ar30Sets .ar30N2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#arDesk .ar30Sets .ar30N1{grid-template-columns:1fr}
+#arDesk .ar30Sets .arCell{min-width:0;min-height:36px;font-size:16px;padding:4px 8px}
+#arDesk .ar30Sets .arStart{min-height:37px;font-size:13px;padding:6px;white-space:normal}
+#arDesk .ar30Previous{padding:0;margin-top:3px;border-radius:12px}
+#arDesk .ar30Previous>summary{min-height:43px;background:#dfece4;border-radius:10px;color:#184b3d;cursor:pointer;font-size:15px;font-weight:750;padding:9px 13px}
+#arDesk .ar30PreviousContent{display:grid;gap:9px;padding:9px}
+@media(max-width:1050px){#arDesk .ar30Sets>.arSet:nth-child(n){grid-column:span 4}}
+@media(max-width:760px){#arDesk .ar30Sets>.arSet:nth-child(n){grid-column:span 6}}
+@media(max-width:450px){#arDesk .ar30Sets>.arSet:nth-child(n){grid-column:span 12}}
 </style>`);
 
 const homework19={
- dec30:['Homework · Work & Careers · 30 December','homework-30-december.html?v=20261230'],
+ dec30:['Homework · Work & Careers · 30 December','homework-30-december.html?v=20261230-cards'],
  wedListen:['Listening · Tasks 2 & 3–9','homework-23-listening.html'],
  next:['ЕГЭ · Продолжение','homework-19/next.html'],
  ege:['Практика ЕГЭ','homework-19/ege.html'],
@@ -171,7 +191,21 @@ window.arina30Submit=async(payload)=>{
 };
 function december30Card(){
  const n=dec30Ids.filter(id=>dec30Sent.has(id)).length;
- return '<section id="homework-30-december" class="arExtraHomework arWednesday" aria-label="Homework for 30 December"><div class="arWedHead"><div><small>WEDNESDAY · 30 DECEMBER</small><h2>Homework · Work &amp; Careers</h2><p>Reading · Grammar · Word formation · 2 emails · Essay · 5 interviews · Photo comparison</p></div><b>Сдано '+n+' из 12</b></div><div class="arWedList"><button type="button" class="arStart" data-ar19="dec30"><b>Открыть домашнюю работу →</b><span>Все задания · 30 декабря</span></button></div></section>';
+ const cards=[
+  {stage:1,title:'Грамматика',desc:'Впиши форму слова · 19–24',tone:'forms',icon:'pen',tiles:['1','2','3','4','5','6'],ids:Array(6).fill('hw1230-g')},
+  {stage:2,title:'Словообразование',desc:'Образуй слово · 25–29',tone:'words',icon:'book',tiles:['1','2','3','4','5'],ids:Array(5).fill('hw1230-wf')},
+  {stage:3,title:'Письмо',desc:'Электронное письмо №37',tone:'letters',icon:'mail',tiles:['1','2'],ids:['hw1230-e1','hw1230-e2'],labels:['Work or study','Inventions']},
+  {stage:0,title:'Чтение',desc:'Задание 12–18 · REDO',tone:'words',icon:'book',tiles:['13','15','16','17','18'],ids:Array(5).fill('hw1230-r')},
+  {stage:4,title:'Эссе',desc:'Задание 38 · Future Jobs',tone:'letters',icon:'chart',tiles:['1'],ids:['hw1230-essay']},
+  {stage:5,title:'Интервью',desc:'Задание 3 · 5 аудио',tone:'forms',icon:'clock',tiles:['1','2','3','4','5'],ids:['hw1230-iv19','hw1230-iv33','hw1230-iv26','hw1230-iv10','hw1230-iv16'],labels:['Household chores','Planning the day','Helping others','Foreign languages','Science']},
+  {stage:6,title:'Сравнение фото',desc:'Задание 4 · Volunteering',tone:'words',icon:'book',tiles:['1'],ids:['hw1230-photo']}
+ ];
+ const make=c=>{
+  const flags=c.ids.map(id=>dec30Sent.has(id)),done=flags.filter(Boolean).length,first=flags.indexOf(false),next=first<0?0:first;
+  const nums=c.tiles.map((label,i)=>'<button type="button" class="arCell '+(flags[i]?'sent':'empty')+'" data-ar19="dec30" data-new-open="'+c.stage+'" data-new-item="'+(i+1)+'" title="'+(c.labels?.[i]||c.title+' · '+label)+'" aria-label="'+c.title+' · '+(c.labels?.[i]||label)+(flags[i]?' · сдано':'')+'">'+label+(flags[i]?icon('check'):'')+'</button>').join('');
+  return '<article class="arSet '+c.tone+'"><div class="arHead"><span class="arBadge">'+icon(c.icon)+'</span><div><h2>'+c.title+'</h2><p>'+c.desc+'</p></div><b>'+done+' / '+c.tiles.length+'</b></div><div class="arNums ar30Nums ar30N'+c.tiles.length+'">'+nums+'</div><button type="button" class="arStart" data-ar19="dec30" data-new-open="'+c.stage+'" data-new-item="'+(next+1)+'">'+(first<0?'Открыть сданное':'Открыть задание')+icon('right')+'</button></article>';
+ };
+ return '<header id="homework-30-december" class="arIntro arCurrentIntro"><div class="arKicker">'+icon('date')+'30 декабря</div><h1>Домашняя работа</h1><div class="arProgress"><progress value="'+n+'" max="12" aria-label="Сдано заданий"></progress><span>Сдано <b>'+n+' из 12</b></span></div></header><section class="arSets arNewSets ar30Sets" aria-label="Домашняя работа на 30 декабря">'+cards.map(make).join('')+'</section>';
 }
 const valid19=/^(?:hw1216-(?:g(?:1[1-9]|20)|wf(?:[1-9]|10)|v1[1-5])|hw1220-(?:r[gwv]|n[gv]|e[1-6]))$/;
 const sending19=new Set();
@@ -227,7 +261,7 @@ function show19(code,block,item,wed=false){
  if(!Object.hasOwn(homework19,code))return;
  const [name,url]=homework19[code];
  const frame=doc.createElement('iframe');
- frame.id='ar19Frame';frame.title=name;if(code==='dec30')frame.allow='microphone';frame.src=url+(code==='ege'?'?v=submitted-status':code==='next'?'?'+new URLSearchParams({v:'20261220-cards',block:block||'g',item:item||'1',...(wed?{layout:'wed-compact'}:{})}):'');
+ frame.id='ar19Frame';frame.title=name;if(code==='dec30')frame.allow='microphone';frame.src=url+(code==='dec30'&&block!==undefined?'&'+new URLSearchParams({stage:block,item:item||'1'}):code==='ege'?'?v=submitted-status':code==='next'?'?'+new URLSearchParams({v:'20261220-cards',block:block||'g',item:item||'1',...(wed?{layout:'wed-compact'}:{})}):'');
  frame.style.cssText='display:block;width:100%;height:min(78vh,900px);min-height:360px;background:#fdfcf8;border:1px solid #caddd3;border-radius:12px';
  if(wed||code==='wedListen'){
   frame.style.minHeight='0';
@@ -264,15 +298,15 @@ function paint(){
  if(prior[0]?.left.length)archiveButton.insertAdjacentHTML('beforeend','<em aria-label="Не сдано за прошлые уроки: '+old+'">'+prior[0].left.length+'</em>');
  archiveButton.querySelector('small').textContent=note;
  archiveButton.title=old?'Несданных заданий за все прошлые уроки: '+old:'Открыть архив по датам';
- const help=desk.querySelector('.arGuide')?.open;
+ const help=desk.querySelector('#ar19Old .arGuide')?.open;const oldOpen=desk.querySelector('#ar30Previous')?.open;
  const badge=doc.getElementById('evLeft');
  if(badge){
-  const remaining=ids.length-count+latest.reduce((sum,x)=>sum+x.left.length,0);
+  const remaining=dec30Ids.filter(id=>!dec30Sent.has(id)).length;
   badge.title='Осталось в текущей домашке';badge.textContent=remaining;badge.style.display=remaining?'':'none';
  }
  if(!body.classList.contains('deskOn'))return;
  const recent=freshCompleted();
- desk.innerHTML=december30Card()+availableWednesday()+'<header class="arIntro arCurrentIntro"><div class="arKicker">'+icon('date')+'20 декабря'+'</div><h1>Домашняя работа</h1><div class="arProgress"><progress value="'+recent+'" max="8" aria-label="Сдано блоков и писем"></progress><span>Сдано <b>'+recent+' из 8</b></span></div></header>'+
+ desk.innerHTML=december30Card()+'<details class="arGuide ar30Previous" id="ar30Previous" '+(oldOpen?'open':'')+'><summary>'+icon('archive')+'Предыдущая домашняя работа'+icon('chev')+'</summary><div class="ar30PreviousContent">'+availableWednesday()+'<header class="arIntro arCurrentIntro"><div class="arKicker">'+icon('date')+'20 декабря'+'</div><h1>Домашняя работа</h1><div class="arProgress"><progress value="'+recent+'" max="8" aria-label="Сдано блоков и писем"></progress><span>Сдано <b>'+recent+' из 8</b></span></div></header>'+
  '<section class="arSets arNewSets" aria-label="Домашняя работа на 20 декабря">'+['g','v','w'].map(freshCard).join('')+'</section>'+
  '<section class="arExtraHomework" aria-label="Домашняя работа к 19 декабря"><b>К уроку 19 декабря</b>'+
  '<button type="button" data-ar19="ege">Практика ЕГЭ · '+(count19()?('сдано '+count19()+' из 25'):'25 вариантов')+'</button>'+
@@ -284,12 +318,12 @@ function paint(){
  '<section class="arExtraHomework" aria-label="Дополнительные задания"><b>Дополнительные задания</b>'+b.tasks.filter(t=>!data[t.id]).map(t=>'<button type="button" data-variant="'+w3Esc(t.id)+'">'+w3Esc(t.title)+(complete(t.id)?' ✓ Сдано':'')+'</button>').join('')+'</section>'+
  '<div class="arHelp"><span>'+icon('mail')+'Отправляй каждый вариант учителю отдельно.</span><span class="arLegend"><i></i>Черновик '+icon('check')+'Сдано</span></div>'+
  '<div class="arBottom"><button class="arMobilePast" data-archive>'+icon('archive')+'Прошлые задания'+(prior.length&&!prior[0].left.length?'<em>✓ Сдано</em>':'')+icon('chev')+'</button>'+
- '<details class="arGuide" '+(help?'open':'')+'><summary>'+icon('mail')+'Как сдать работу'+icon('chev')+'</summary><ol><li>Открой любой вариант и заполни все семь пропусков.</li><li>Нажми «Отправить учителю». Дождись галочки у номера варианта.</li><li>После отправки изменить ответы нельзя. Работу проверит учитель.</li></ol></details></div></details>';
+ '<details class="arGuide" '+(help?'open':'')+'><summary>'+icon('mail')+'Как сдать работу'+icon('chev')+'</summary><ol><li>Открой любой вариант и заполни все семь пропусков.</li><li>Нажми «Отправить учителю». Дождись галочки у номера варианта.</li><li>После отправки изменить ответы нельзя. Работу проверит учитель.</li></ol></details></div></details></div></details>';
 
 }
 desk.addEventListener('toggle',e=>{
- if(e.target.open&&e.target.matches('details:not(#ar19Old)')){
-  desk.querySelectorAll('details[open]').forEach(x=>{if(x!==e.target&&x.id!=='ar19Old')x.open=false});
+ if(e.target.open&&e.target.matches('details:not(#ar19Old):not(#ar30Previous)')){
+  desk.querySelectorAll('details[open]').forEach(x=>{if(x!==e.target&&x.id!=='ar19Old'&&x.id!=='ar30Previous'&&!x.contains(e.target))x.open=false});
   e.target.scrollIntoView({block:'nearest'});
  }
 },true);
@@ -339,5 +373,5 @@ const q=new URLSearchParams(location.search);
 if(q.get('section')==='topics'){
  showArinaDesk();evGo('topics');
 }else if(q.get('section')==='homework'||q.get('assignment')==='1214'||(!q.has('section')&&!q.has('hw')&&!q.has('task')))showArinaDesk();else paint();
-if(q.get('assignment')==='1230'){showArinaDesk();show19('dec30');}
+if(q.get('assignment')==='1230'){showArinaDesk();}
 })();
