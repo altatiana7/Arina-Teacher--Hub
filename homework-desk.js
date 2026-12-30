@@ -184,7 +184,7 @@ body.deskOn #taskModal[style*="display: block"] .taskModalCard{width:100%!import
 </style>`);
 
 const homework19={
- dec30:['Homework · Work & Careers · 30 December','homework-30-december.html?v=20261230-wide'],
+ dec30:['Homework · Work & Careers · 30 December','homework-30-december.html?v=20261230-compact-focus'],
  wedListen:['Listening · Tasks 2 & 3–9','homework-23-listening.html'],
  next:['ЕГЭ · Продолжение','homework-19/next.html'],
  ege:['Практика ЕГЭ','homework-19/ege.html'],
