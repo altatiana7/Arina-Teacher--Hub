@@ -169,10 +169,22 @@ body.deskOn #arDesk #homework-30-december .arProgress{font-size:13px!important;m
 @media(max-width:1050px){body.deskOn #arDesk .ar30Sets.arNewSets>.arSet:nth-child(n){grid-column:span 4!important}}
 @media(max-width:760px){body.deskOn #arDesk .ar30Sets.arNewSets>.arSet:nth-child(n){grid-column:span 6!important}}
 @media(max-width:450px){body.deskOn #arDesk .ar30Sets.arNewSets>.arSet:nth-child(n){grid-column:span 12!important}body.deskOn #arDesk .ar30Sets .arCell{height:38px!important}}
+
+/* Homework focus: dashboard stays compact, every opened assignment uses the viewport. */
+body.deskOn:has(#ar19Frame),body.deskOn:has(#fullScreenPanel[style*="display: block"] #plRoot),body.deskOn:has(#taskModal[style*="display: block"]){overflow:hidden!important;--side:0px}
+body.deskOn:has(#ar19Frame) :is(#side,#evTabs,.top),body.deskOn:has(#fullScreenPanel[style*="display: block"] #plRoot) :is(#side,#evTabs,.top),body.deskOn:has(#taskModal[style*="display: block"]) :is(#side,#evTabs,.top){display:none!important}
+body.deskOn.evHomeOn .main:has(#ar19Frame){margin:0!important;padding:0!important;min-height:0!important;max-width:none!important}
+body.deskOn #arDesk:has(#ar19Frame){position:fixed!important;inset:0!important;z-index:150!important;display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;gap:0!important;max-width:none!important;width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fdfcf8;overflow:hidden!important}
+body.deskOn #arDesk:has(#ar19Frame)>.arFresh{justify-self:start;align-self:start;margin:5px 10px 4px!important;min-height:30px!important;padding:4px 10px!important;font-size:13px!important}
+body.deskOn #arDesk #ar19Frame{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important}
+body.deskOn #fullScreenPanel:has(#plRoot){inset:0!important;max-width:none!important;overflow:auto!important;padding:6px clamp(8px,1vw,14px)!important}
+body.deskOn #fullScreenPanel:has(#plRoot)>.content,body.deskOn #fullScreenPanel #plRoot{width:100%!important;max-width:none!important}
+body.deskOn #taskModal[style*="display: block"]{inset:0!important}
+body.deskOn #taskModal[style*="display: block"] .taskModalCard{width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important}
 </style>`);
 
 const homework19={
- dec30:['Homework · Work & Careers · 30 December','homework-30-december.html?v=20261230-cards'],
+ dec30:['Homework · Work & Careers · 30 December','homework-30-december.html?v=20261230-wide'],
  wedListen:['Listening · Tasks 2 & 3–9','homework-23-listening.html'],
  next:['ЕГЭ · Продолжение','homework-19/next.html'],
  ege:['Практика ЕГЭ','homework-19/ege.html'],
@@ -268,24 +280,17 @@ function show19(code,block,item,wed=false){
  const [name,url]=homework19[code];
  const frame=doc.createElement('iframe');
  frame.id='ar19Frame';frame.title=name;if(code==='dec30')frame.allow='microphone';frame.src=url+(code==='dec30'&&block!==undefined?'&'+new URLSearchParams({stage:block,item:item||'1'}):code==='ege'?'?v=submitted-status':code==='next'?'?'+new URLSearchParams({v:'20261220-cards',block:block||'g',item:item||'1',...(wed?{layout:'wed-compact'}:{})}):'');
- frame.style.cssText='display:block;width:100%;height:min(78vh,900px);min-height:360px;background:#fdfcf8;border:1px solid #caddd3;border-radius:12px';
- if(wed||code==='wedListen'){
-  frame.style.minHeight='0';
-  frame.addEventListener('load',()=>{
-   try{
-    const child=frame.contentDocument, target=child.querySelector('main');
-    if(!target)return;
-    const fit=()=>{if(!frame.isConnected){observer.disconnect();return}
-     const end=target.getBoundingClientRect().bottom+child.defaultView.scrollY;
-     if(end>0){
-      const visible=Math.max(230,innerHeight-Math.max(12,frame.getBoundingClientRect().top)-(innerWidth<=800?56:8));
-      frame.style.height=Math.ceil(code==='wedListen'?Math.min(end+2,visible):end+2)+'px';
-     }
-    };
-    const observer=new ResizeObserver(fit);observer.observe(target);observer.observe(desk);fit();
-   }catch{/* Existing usable iframe size is retained if content cannot be measured. */}
-  },{once:true});
- }
+ frame.style.cssText='display:block;width:100%;height:100%;min-height:0;background:#fdfcf8;border:0;border-radius:0';
+ // Earlier assignments use the same full-height host. Widen their existing page
+ // containers only; leave their content, audio, keys and submission logic intact.
+ if(code!=='dec30')frame.addEventListener('load',()=>{
+  try{
+   const child=frame.contentDocument;if(!child?.head)return;
+   const wide=child.createElement('style');wide.id='arinaHomeworkFullViewport';
+   wide.textContent=':is(body>main,body>header,body>.wrap,html.wed-compact .wrap){max-width:none!important;width:100%;margin-inline:0!important}'+(code==='wedListen'?'.panes>section,.panes #passage{max-height:none!important;overflow:visible!important}':'');
+   child.head.append(wide);
+  }catch{/* The full-height frame remains usable if the child cannot be styled. */}
+ });
  const back=doc.createElement('button');
  back.type='button';back.className='arFresh';back.textContent='← К домашке';
  back.onclick=()=>{desk.replaceChildren();paint();(block?desk.querySelector('.arStart[data-new-open="'+block+'"]'):desk.querySelector('[data-ar19="'+code+'"]'))?.focus()};
